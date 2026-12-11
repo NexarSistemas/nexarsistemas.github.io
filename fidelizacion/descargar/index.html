@@ -106,7 +106,7 @@
 <script>
 (() => {
     const apiUrl = "https://api.github.com/repos/NexarSistemas/nexar-fidelizacion/releases/latest";
-    const releasePage = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/latest";
+    const fallbackApkUrl = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/download/v1.9.2/Nexar-Fidelizacion-1.9.2%2B12.apk";
     const button = document.getElementById("download-button");
     const version = document.getElementById("download-version");
     const status = document.getElementById("download-status");
@@ -134,10 +134,10 @@
         })
         .catch(() => {
             version.textContent = "Consultá la última versión publicada.";
-            button.href = releasePage;
+            button.href = fallbackApkUrl;
             button.removeAttribute("aria-disabled");
-            button.innerHTML = '<span aria-hidden="true">↗</span> Ver descargas oficiales';
-            status.textContent = "No pudimos consultar la descarga automática. Podés abrir las versiones oficiales de Nexar en GitHub.";
+            button.innerHTML = '<span aria-hidden="true">↓</span> Descargar APK';
+            status.textContent = "Descarga directa de la última versión estable de respaldo: 1.9.2+12.";
         });
 })();
 </script>
