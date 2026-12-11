@@ -12,6 +12,7 @@ const publicPages = [
   "nexar-comercio.html",
   "nexar-finanzas.html",
   "nexar-fidelizacion.html",
+  "fidelizacion/descargar/index.html",
   "desarrollo-web.html",
   "juegos/index.html",
   "nexar-tienda.html",
@@ -48,6 +49,7 @@ test("los enlaces internos esenciales apuntan a archivos existentes", () => {
     "nexar-comercio.html",
     "nexar-finanzas.html",
     "nexar-fidelizacion.html",
+    "fidelizacion/descargar/index.html",
     "desarrollo-web.html",
     "juegos/index.html",
     "nexar-tienda.html",
@@ -1020,4 +1022,17 @@ test("las secciones pendientes solo se ocultan en pantalla, no al imprimir", () 
 
   assert.equal(opacityRules.length, 1);
   assert.match(css, /@media screen\s*\{\s*\.home-page \.section\.reveal-pending\s*\{\s*opacity:\s*0\s*;\s*}\s*}/);
+});
+
+
+test("la descarga de Nexar Fidelización resuelve la última APK estable desde GitHub Releases", () => {
+  const page = read("fidelizacion/descargar/index.html");
+  assert.match(page, /https:\\/\\/api\\.github\\.com\\/repos\\/NexarSistemas\\/nexar-fidelizacion\\/releases\\/latest/);
+  assert.match(page, /assets\\s*\\|\\|\\s*\\[\\]/);
+  assert.match(page, /endsWith\\("\\.apk"\\)/);
+  assert.match(page, /browser_download_url/);
+  assert.match(page, /sha256:/);
+  assert.match(page, /fidelizacion\\/descargar\\//);
+  assert.match(read("nexar-fidelizacion.html"), /href="\\.\\/fidelizacion\\/descargar\\/">Descargar para Android/);
+  assert.match(read("sitemap.xml"), /https:\\/\\/nexarsistemas\\.com\\.ar\\/fidelizacion\\/descargar\\//);
 });
