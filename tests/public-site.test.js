@@ -1029,7 +1029,7 @@ test("la descarga de Nexar Fidelización enlaza directamente al APK de la versi�
   const page = read("fidelizacion/descargar/index.html");
   const button = page.match(/<a\b[^>]*id="download-button"[^>]*>/)?.[0] || "";
   assert.match(page, /id="download-version">Versión 1\.9\.4\+14<\/p>/);
-  assert.match(button, /href="https:\/\/github\.com\/NexarSistemas\/nexar-fidelizacion\/releases\/download\/v1\.9\.4\/Nexar-Fidelizacion-1\.9\.4%2B14\.apk"/);
+  assert.match(button, /href="https:\/\/github\.com\/NexarSistemas\/nexar-fidelizacion-descargas\/releases\/download\/v1\.9\.4\/Nexar-Fidelizacion-1\.9\.4%2B14\.apk"/);
   assert.doesNotMatch(button, /aria-disabled/);
   assert.doesNotMatch(page, /api\.github\.com|\bfetch\s*\(|releases\/latest/);
   assert.match(page, /Actualizar la versión y la URL del APK en cada Release/);
