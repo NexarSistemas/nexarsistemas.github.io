@@ -106,7 +106,7 @@
 <script>
 (() => {
     const apiUrl = "https://api.github.com/repos/NexarSistemas/nexar-fidelizacion/releases/latest";
-    const fallbackApkUrl = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/download/v1.9.2/Nexar-Fidelizacion-1.9.2%2B12.apk";
+    const fallbackApkUrl = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/latest/download/app-release.apk";
     const button = document.getElementById("download-button");
     const version = document.getElementById("download-version");
     const status = document.getElementById("download-status");
@@ -119,8 +119,14 @@
             return response.json();
         })
         .then((release) => {
-            const apk = (release.assets || []).find((asset) => asset.name.toLowerCase().endsWith(".apk"));
-            if (!apk || !apk.browser_download_url) throw new Error("La última versión no tiene un APK publicado.");
+            const apk = (release.assets || []).find((asset) => asset.name === "app-release.apk");
+            if (!apk || !apk.browser_download_url) {
+                version.textContent = "Descarga no disponible.";
+                button.removeAttribute("href");
+                button.innerHTML = "Descarga no disponible";
+                status.textContent = "La última versión no tiene un APK publicado.";
+                return;
+            }
             const versionLabel = release.name || release.tag_name;
             version.textContent = versionLabel + (release.published_at ? " · " + new Date(release.published_at).toLocaleDateString("es-AR") : "");
             button.href = apk.browser_download_url;
@@ -137,7 +143,7 @@
             button.href = fallbackApkUrl;
             button.removeAttribute("aria-disabled");
             button.innerHTML = '<span aria-hidden="true">↓</span> Descargar APK';
-            status.textContent = "Descarga directa de la última versión estable de respaldo: 1.9.2+12.";
+            status.textContent = "No pudimos verificar la versión. Podés descargar la última Release estable.";
         });
 })();
 </script>
