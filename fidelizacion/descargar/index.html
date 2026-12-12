@@ -74,12 +74,12 @@
             <section class="download-panel" aria-labelledby="download-title">
                 <span class="eyebrow">Última versión estable</span>
                 <h2 id="download-title">Descargar para Android</h2>
-                <p class="download-version" id="download-version">Buscando la versión disponible…</p>
-                <a class="button download-button" id="download-button" href="https://github.com/NexarSistemas/nexar-fidelizacion/releases/latest" aria-disabled="true" rel="noopener">
-                    <span aria-hidden="true">↓</span> Preparando descarga…
+                <!-- Actualizar la versión y la URL del APK en cada Release. -->
+                <p class="download-version" id="download-version">Versión 1.9.4+14</p>
+                <a class="button download-button" id="download-button" href="https://github.com/NexarSistemas/nexar-fidelizacion-descargas/releases/download/v1.9.4/Nexar-Fidelizacion-1.9.4%2B14.apk" rel="noopener">
+                    <span aria-hidden="true">↓</span> Descargar APK
                 </a>
-                <p class="download-status" id="download-status" role="status" aria-live="polite">Consultando la última versión publicada por Nexar Sistemas.</p>
-                <div class="download-integrity" id="download-integrity" hidden><strong>Verificación del archivo (SHA-256)</strong><span id="download-sha"></span></div>
+                <p class="download-status" id="download-status" role="status" aria-live="polite">Descarga oficial de Nexar Fidelización.</p>
             </section>
         </div>
     </section>
@@ -103,49 +103,5 @@
     </div>
     <div class="container footer-bottom">© 2026 Nexar Sistemas. Todos los derechos reservados.</div>
 </footer>
-<script>
-(() => {
-    const apiUrl = "https://api.github.com/repos/NexarSistemas/nexar-fidelizacion/releases/latest";
-    const fallbackApkUrl = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/latest/download/app-release.apk";
-    const button = document.getElementById("download-button");
-    const version = document.getElementById("download-version");
-    const status = document.getElementById("download-status");
-    const integrity = document.getElementById("download-integrity");
-    const sha = document.getElementById("download-sha");
-
-    fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } })
-        .then((response) => {
-            if (!response.ok) throw new Error("No se pudo consultar la versión.");
-            return response.json();
-        })
-        .then((release) => {
-            const apk = (release.assets || []).find((asset) => asset.name === "app-release.apk");
-            if (!apk || !apk.browser_download_url) {
-                version.textContent = "Descarga no disponible.";
-                button.removeAttribute("href");
-                button.innerHTML = "Descarga no disponible";
-                status.textContent = "La última versión no tiene un APK publicado.";
-                return;
-            }
-            const versionLabel = release.name || release.tag_name;
-            version.textContent = versionLabel + (release.published_at ? " · " + new Date(release.published_at).toLocaleDateString("es-AR") : "");
-            button.href = apk.browser_download_url;
-            button.removeAttribute("aria-disabled");
-            button.innerHTML = '<span aria-hidden="true">↓</span> Descargar APK';
-            status.textContent = "Archivo oficial: " + apk.name + " · " + (apk.size / 1048576).toFixed(1) + " MB.";
-            if (apk.digest && apk.digest.startsWith("sha256:")) {
-                sha.textContent = apk.digest.slice(7).toUpperCase();
-                integrity.hidden = false;
-            }
-        })
-        .catch(() => {
-            version.textContent = "Consultá la última versión publicada.";
-            button.href = fallbackApkUrl;
-            button.removeAttribute("aria-disabled");
-            button.innerHTML = '<span aria-hidden="true">↓</span> Descargar APK';
-            status.textContent = "No pudimos verificar la versión. Podés descargar la última Release estable.";
-        });
-})();
-</script>
 </body>
 </html>

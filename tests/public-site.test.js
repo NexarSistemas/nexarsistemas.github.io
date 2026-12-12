@@ -1025,61 +1025,15 @@ test("las secciones pendientes solo se ocultan en pantalla, no al imprimir", () 
 });
 
 
-test("la descarga de Nexar Fidelización resuelve la última APK estable desde GitHub Releases", () => {
+test("la descarga de Nexar Fidelización enlaza directamente al APK de la versión publicada", () => {
   const page = read("fidelizacion/descargar/index.html");
-  assert.ok(page.includes("https://api.github.com/repos/NexarSistemas/nexar-fidelizacion/releases/latest"));
-  assert.ok(page.includes('asset.name === "app-release.apk"'));
-  assert.ok(page.includes("browser_download_url"));
-  assert.ok(page.includes("sha256:"));
-  assert.ok(page.includes('https://nexarsistemas.com.ar/fidelizacion/descargar/'));
+  const button = page.match(/<a\b[^>]*id="download-button"[^>]*>/)?.[0] || "";
+  assert.match(page, /id="download-version">Versión 1\.9\.4\+14<\/p>/);
+  assert.match(button, /href="https:\/\/github\.com\/NexarSistemas\/nexar-fidelizacion-descargas\/releases\/download\/v1\.9\.4\/Nexar-Fidelizacion-1\.9\.4%2B14\.apk"/);
+  assert.doesNotMatch(button, /aria-disabled/);
+  assert.doesNotMatch(page, /api\.github\.com|\bfetch\s*\(|releases\/latest/);
+  assert.match(page, /Actualizar la versión y la URL del APK en cada Release/);
+  assert.ok(page.includes("https://nexarsistemas.com.ar/fidelizacion/descargar/"));
   assert.ok(read("nexar-fidelizacion.html").includes('href="./fidelizacion/descargar/">Descargar para Android'));
   assert.ok(read("sitemap.xml").includes("https://nexarsistemas.com.ar/fidelizacion/descargar/"));
-});
-
-async function ejecutarDescarga(fetch) {
-  const page = read("fidelizacion/descargar/index.html");
-  const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
-  const elements = Object.fromEntries(["button", "version", "status", "integrity", "sha"].map((name) => [
-    "download-" + name,
-    { hidden: true, attributes: { "aria-disabled": "true" }, removeAttribute(name) { delete this.attributes[name]; if (name === "href") delete this.href; } }
-  ]));
-  vm.runInNewContext(script, { fetch, document: { getElementById: (id) => elements[id] } });
-  await new Promise((resolve) => setImmediate(resolve));
-  return elements;
-}
-
-test("la descarga selecciona el APK oficial de la última Release", async () => {
-  const url = "https://github.com/NexarSistemas/nexar-fidelizacion/releases/download/v2/app-release.apk";
-  const elements = await ejecutarDescarga(async (apiUrl) => {
-    assert.equal(apiUrl, "https://api.github.com/repos/NexarSistemas/nexar-fidelizacion/releases/latest");
-    return { ok: true, json: async () => ({ name: "2.0", assets: [
-      { name: "otro.apk", browser_download_url: "https://example.com/otro.apk" },
-      { name: "app-release.apk", browser_download_url: url, size: 1048576, digest: "sha256:abcd" }
-    ] }) };
-  });
-  assert.equal(elements["download-button"].href, url);
-  assert.equal(elements["download-button"].attributes["aria-disabled"], undefined);
-  assert.equal(elements["download-version"].textContent, "2.0");
-  assert.equal(elements["download-sha"].textContent, "ABCD");
-  assert.equal(elements["download-integrity"].hidden, false);
-});
-
-test("si falla la API se ofrece la descarga dinámica sin afirmar una versión", async () => {
-  for (const fetch of [async () => { throw new Error("red"); }, async () => ({ ok: false })]) {
-    const elements = await ejecutarDescarga(fetch);
-    assert.equal(elements["download-button"].href, "https://github.com/NexarSistemas/nexar-fidelizacion/releases/latest/download/app-release.apk");
-    assert.equal(elements["download-button"].attributes["aria-disabled"], undefined);
-    assert.match(elements["download-status"].textContent, /No pudimos verificar la versión.*última Release estable/);
-    assert.doesNotMatch(elements["download-version"].textContent + elements["download-status"].textContent, /1\.9\.2/);
-  }
-  assert.doesNotMatch(read("fidelizacion/descargar/index.html"), /1\.9\.2(?:\+|%2B)12|releases\/download\/v1\.9\.2/i);
-});
-
-test("si la Release no contiene el APK oficial no ofrece otro archivo", async () => {
-  for (const assets of [[], [{ name: "otro.apk", browser_download_url: "https://example.com/otro.apk" }], [{ name: "app-release.apk" }]]) {
-    const elements = await ejecutarDescarga(async () => ({ ok: true, json: async () => ({ assets }) }));
-    assert.equal(elements["download-button"].href, undefined);
-    assert.equal(elements["download-button"].attributes["aria-disabled"], "true");
-    assert.match(elements["download-status"].textContent, /no tiene un APK publicado/);
-  }
 });
