@@ -977,7 +977,6 @@ test("Nexar Play centraliza los juegos publicados y el contacto de personalizaci
     ["Tetris Deluxe", "https://tetris.nexarsistemas.com.ar/"],
     ["Sudoku Nexar", "https://sudoku.nexarsistemas.com.ar/"],
     ["Nexar Ruta", "https://ruta.nexarsistemas.com.ar/"],
-    ["Crucigrama Nexar", "https://nexarsistemas.com.ar/nexar-crucigrama/"],
     ["Viborita Neón", "https://nexarsistemas.com.ar/viborita-neon/"],
     ["Pulso Neón", "https://nexarsistemas.com.ar/pulso-neon/"],
     ["Memoria Neón", "https://nexarsistemas.com.ar/memoria-neon/"],
@@ -987,6 +986,7 @@ test("Nexar Play centraliza los juegos publicados y el contacto de personalizaci
     assert.match(games, new RegExp(`<h3>${name}<\\/h3>[\\s\\S]*?href="${url.replace(/[./]/g, "\\$&")}" target="_blank" rel="noopener noreferrer"`));
   }
 
+  assert.doesNotMatch(games, /crucigrama/i);
   assert.match(games, /Demo gratuita/);
   assert.match(games, /personalización se cotiza según el alcance/);
   assert.match(games, /href="\.\.\/index\.html#contacto">Solicitar personalización<\/a>/);
