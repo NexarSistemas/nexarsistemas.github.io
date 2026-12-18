@@ -1,0 +1,38 @@
+/* El saludo ocupa su propio espacio y no cubre controles. */
+.christmas-greeting {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 1.25rem 1rem;
+    background: #101b2b;
+    color: #f1d38a;
+    text-align: left;
+    pointer-events: none;
+}
+.christmas-greeting__scene {
+    flex: 0 0 auto;
+    width: 112px;
+    height: auto;
+    filter: drop-shadow(0 0 5px rgba(241, 211, 138, .38));
+    animation: christmas-float 5s ease-in-out infinite;
+}
+.christmas-greeting p {
+    max-width: 26rem;
+    margin: 0;
+    color: #fff2d0;
+    font: 400 0.95rem/1.5 system-ui, sans-serif;
+}
+.christmas-greeting strong { color: #f1d38a; }
+@keyframes christmas-float {
+    50% { transform: translateY(-4px); filter: drop-shadow(0 0 9px rgba(241, 211, 138, .65)); }
+}
+@media (max-width: 480px) {
+    .christmas-greeting { gap: .75rem; padding: 1rem; }
+    .christmas-greeting__scene { width: 80px; }
+    .christmas-greeting p { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .christmas-greeting__scene { animation: none; }
+}
