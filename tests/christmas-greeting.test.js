@@ -12,7 +12,8 @@ function setup(now) {
         createElement() {
             return { setAttribute() {}, remove() { element = null; } };
         },
-        querySelector() { return { before(node) { element = node; } }; },
+        documentElement: { style: { setProperty() {}, removeProperty() {} } },
+        querySelector() { return { offsetHeight: 160, prepend(node) { element = node; } }; },
         addEventListener(name, callback) { if (name === "visibilitychange") visibility = callback; }
     };
     class Clock extends Date { static now() { return current; } }

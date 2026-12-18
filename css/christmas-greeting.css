@@ -1,4 +1,11 @@
 /* El saludo ocupa su propio espacio y no cubre controles. */
+html { scroll-padding-top: var(--christmas-header-height, 0px); }
+.christmas-kit-header {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+}
+.christmas-kit-header .kit-nav { position: static; }
 .christmas-greeting {
     box-sizing: border-box;
     display: flex;
