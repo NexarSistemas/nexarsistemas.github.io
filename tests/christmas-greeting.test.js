@@ -3,7 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync("js/christmas-greeting.js", "utf8");
+const styles = fs.readFileSync("css/christmas-greeting.css", "utf8");
 const deadline = Date.parse("2027-01-07T03:00:00Z");
+
+test("oculta la cabecera navideña de Nexar Kit al imprimir", () => {
+    assert.match(styles, /@media\s+print\s*\{\s*\.christmas-kit-header\s*\{\s*display:\s*none\s*;\s*\}\s*\}/);
+});
 
 function setup(now) {
     let current = now, element, scheduled, visibility;
@@ -12,7 +17,8 @@ function setup(now) {
         createElement() {
             return { setAttribute() {}, remove() { element = null; } };
         },
-        querySelector() { return { before(node) { element = node; } }; },
+        documentElement: { style: { setProperty() {}, removeProperty() {} } },
+        querySelector() { return { offsetHeight: 160, prepend(node) { element = node; } }; },
         addEventListener(name, callback) { if (name === "visibilitychange") visibility = callback; }
     };
     class Clock extends Date { static now() { return current; } }
