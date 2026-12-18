@@ -6,6 +6,9 @@ html { scroll-padding-top: var(--christmas-header-height, 0px); }
     z-index: 200;
 }
 .christmas-kit-header .kit-nav { position: static; }
+@media print {
+    .christmas-kit-header { display: none; }
+}
 .christmas-greeting {
     box-sizing: border-box;
     display: flex;
