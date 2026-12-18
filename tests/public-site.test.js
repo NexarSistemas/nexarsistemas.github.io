@@ -131,7 +131,10 @@ test("la página 404 es una superficie de error sin redirecciones automáticas",
   assert.match(errorPage, /<details class="mobile-nav">[\s\S]*?href="\/#productos">Productos[\s\S]*?href="\/#servicios-web">Servicios web[\s\S]*?href="\/#planes">Planes[\s\S]*?href="\/#contacto">Contacto[\s\S]*?href="\/vendedores\/login\.html">Acceso vendedores/);
   assert.doesNotMatch(errorPage, /(?:href|src)="\.\/(?:assets|css|index\.html|vendedores\/|nexar-)/);
   assert.doesNotMatch(errorPage, /<meta[^>]+http-equiv=["']refresh/i);
-  assert.doesNotMatch(errorPage, /<script\b|window\.location|location\.replace|location\.assign/i);
+  assert.deepEqual(errorPage.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi), [
+    '<script src="/js/christmas-greeting.js" defer></script>'
+  ]);
+  assert.doesNotMatch(errorPage + read("js/christmas-greeting.js"), /window\.location|location\.replace|location\.assign/i);
   assert.doesNotMatch(errorPage, /(?:\.\/|https?:\/\/)[^"']*(?:Tetris|tetris\/|sudoku\/|ruta\/)/);
   assert.equal(fs.existsSync(path.join(root, "assets/nexar_sistemas.png")), true);
   assert.equal(fs.existsSync(path.join(root, "css/site.css")), true);
