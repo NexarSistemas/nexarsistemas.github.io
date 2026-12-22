@@ -1,0 +1,58 @@
+{
+  "status": "confirmed",
+  "evidence": "Confirmación del titular en la solicitud de la PR #135: criterio monotributo y ausencia supuesta de otros impuestos nacionales indirectos; alta no verificada documentalmente.",
+  "prices": {
+    "comercio-49900": {
+      "finalCents": 4990000,
+      "netCents": 4990000
+    },
+    "comercio-9900": {
+      "finalCents": 990000,
+      "netCents": 990000
+    },
+    "comercio-19900": {
+      "finalCents": 1990000,
+      "netCents": 1990000
+    },
+    "comercio-29900": {
+      "finalCents": 2990000,
+      "netCents": 2990000
+    },
+    "finanzas-34900": {
+      "finalCents": 3490000,
+      "netCents": 3490000
+    },
+    "finanzas-6900": {
+      "finalCents": 690000,
+      "netCents": 690000
+    },
+    "finanzas-11900": {
+      "finalCents": 1190000,
+      "netCents": 1190000
+    },
+    "web-250000": {
+      "finalCents": 25000000,
+      "netCents": 25000000
+    },
+    "web-450000": {
+      "finalCents": 45000000,
+      "netCents": 45000000
+    },
+    "web-590000": {
+      "finalCents": 59000000,
+      "netCents": 59000000
+    },
+    "web-20000": {
+      "finalCents": 2000000,
+      "netCents": 2000000
+    },
+    "web-35000": {
+      "finalCents": 3500000,
+      "netCents": 3500000
+    },
+    "web-60000": {
+      "finalCents": 6000000,
+      "netCents": 6000000
+    }
+  }
+}

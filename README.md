@@ -10,6 +10,9 @@ Sitio público estático de Nexar Sistemas, compatible con GitHub Pages y Netlif
 
 ## Sistema visual
 
+El patrón de exhibición fiscal, inventario de precios y criterio confirmado se documentan
+en [Transparencia fiscal de precios](docs/transparencia-fiscal-precios.md). El criterio fiscal debe revisarse ante cambios de régimen o tributos aplicables.
+
 El sitio público utiliza una arquitectura estática basada en HTML, CSS y JavaScript, sin framework ni proceso de build. El sistema visual vigente se centraliza en `css/site.css` y se reutiliza en las páginas públicas para mantener consistencia y reducir dependencias innecesarias.
 
 La versión anterior al rediseño está respaldada, local y remotamente, en:
