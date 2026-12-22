@@ -34,6 +34,17 @@ function read(relativePath) {
   return fs.readFileSync(path.join(root, relativePath), "utf8");
 }
 
+test("el enlace de cookies del aviso compartido llega a la política desde Nexar Play", () => {
+  const script = read("assets/js/clarity.js");
+  const link = script.match(/<a href="([^"]+)">Más información<\/a>/);
+  assert.ok(link, "falta el enlace del aviso de cookies");
+  for (const page of ["/", "/juegos/", "/juegos/index.html"]) {
+    const destination = new URL(link[1], `https://nexarsistemas.com.ar${page}`);
+    assert.equal(destination.pathname + destination.hash, "/legal.html#cookies", page);
+  }
+  assert.match(read("legal.html"), /id="cookies"/);
+});
+
 test("las superficies públicas principales existen y usan el sistema visual compartido", () => {
   for (const page of publicPages) {
     assert.equal(fs.existsSync(path.join(root, page)), true, page);
