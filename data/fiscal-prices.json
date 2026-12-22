@@ -50,6 +50,36 @@
       "finalCents": 3500000,
       "netCents": 3500000
     },
+    "seo-esencial-implementacion": {
+      "finalCents": 14990000,
+      "netCents": 14990000,
+      "from": true
+    },
+    "seo-esencial-mensual": {
+      "finalCents": 7990000,
+      "netCents": 7990000,
+      "from": true
+    },
+    "seo-profesional-implementacion": {
+      "finalCents": 24990000,
+      "netCents": 24990000,
+      "from": true
+    },
+    "seo-profesional-mensual": {
+      "finalCents": 14990000,
+      "netCents": 14990000,
+      "from": true
+    },
+    "seo-avanzado-implementacion": {
+      "finalCents": 39990000,
+      "netCents": 39990000,
+      "from": true
+    },
+    "seo-avanzado-mensual": {
+      "finalCents": 24990000,
+      "netCents": 24990000,
+      "from": true
+    },
     "web-60000": {
       "finalCents": 6000000,
       "netCents": 6000000

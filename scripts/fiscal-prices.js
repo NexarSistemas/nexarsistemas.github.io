@@ -4,7 +4,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const legend = "PRECIO SIN IMPUESTOS NACIONALES";
 const pending = "Importe pendiente de confirmación fiscal";
-const pages = ["nexar-comercio.html", "nexar-finanzas.html", "desarrollo-web.html", "nexar-kit.html", "vendedores/material-comercial.html"];
+const pages = ["nexar-comercio.html", "nexar-finanzas.html", "desarrollo-web.html", "nexar-kit.html", "vendedores/material-comercial.html", "seo.html"];
 
 function fiscalText(config, key) {
   const price = config.prices[key];
@@ -13,7 +13,8 @@ function fiscalText(config, key) {
   if (!Number.isSafeInteger(price.netCents) || price.netCents < 0 || price.netCents > price.finalCents) {
     throw new Error(`Neto sin confirmar o inválido: ${key}`);
   }
-  return `$${(price.netCents / 100).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ARS`;
+  const qualifier = price.from ? "Desde " : "";
+  return `${qualifier}$${(price.netCents / 100).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ARS`;
 }
 
 function render(html, config) {

@@ -7,7 +7,7 @@ const { fiscalText, render, pages, legend, pending } = require("../scripts/fisca
 const config = require("../data/fiscal-prices.json");
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-const counts = [4, 3, 6, 31, 12];
+const counts = [4, 3, 6, 31, 12, 6];
 
 test("el inventario incluye todas las superficies HTML con precios", () => {
   const pricedPages = fs.readdirSync(root, { recursive: true })
@@ -32,15 +32,24 @@ test("cada precio comercial tiene leyenda estática, también sin JavaScript", (
   });
 });
 
-test("el criterio confirmado conserva los 13 netos iguales a los finales", () => {
+test("el criterio confirmado conserva los netos iguales a los finales", () => {
   assert.equal(config.status, "confirmed");
   assert.ok(config.evidence);
-  assert.equal(Object.keys(config.prices).length, 13);
+  assert.equal(Object.keys(config.prices).length, 19);
   for (const [key, price] of Object.entries(config.prices)) {
     assert.equal(price.netCents, price.finalCents, key);
     assert.notEqual(fiscalText(config, key), pending);
   }
   assert.equal(spawnSync(process.execPath, ["scripts/fiscal-prices.js", "--check", "--release"], { cwd: root }).status, 0);
+});
+
+test("SEO muestra seis precios orientativos y aplica Desde a todos los importes", () => {
+  const html = read("seo.html");
+  assert.deepEqual([...html.matchAll(/class="fiscal-final">(Desde \$[\d.]+)</g)].map((match) => match[1]), [
+    "Desde $149.900", "Desde $79.900", "Desde $249.900", "Desde $149.900", "Desde $399.900", "Desde $249.900"
+  ]);
+  assert.equal((html.match(/Desde \$\d/g) || []).length, 12);
+  assert.doesNotMatch(html, /(?<!Desde )\$\d/);
 });
 
 test("solo se muestran centavos confirmados con evidencia, sin presumir alícuota", () => {
