@@ -137,7 +137,7 @@ test("mantiene opciones, CTA y una sola región de confirmación accesible", () 
   const html = read("index.html");
   const options = (id) => [...html.match(new RegExp(`<select id="${id}"[\\s\\S]*?<\\/select>`))[0].matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(options("cf-producto"), ["", "Nexar Comercio", "Nexar Finanzas", "Nexar Fidelización", "Diseño y desarrollo web", "Solicitud de soporte", "Otro / Consulta general"]);
-  assert.deepEqual(options("cf-consulta"), ["", "Solicitar licencia", "Solicitar descarga", "Solicitar presupuesto web", "Sistemas a medida", "Digitalización de procesos", "Automatización", "Información general", "Consulta de precios", "Soporte técnico", "Otra consulta"]);
+  assert.deepEqual(options("cf-consulta"), ["", "Solicitar licencia", "Solicitar descarga", "Solicitar presupuesto web", "Sistemas a medida", "Digitalización de procesos", "Automatización", "Solicitar presupuesto SEO", "Información general", "Consulta de precios", "Soporte técnico", "Otra consulta"]);
   assert.ok(html.includes('href="#contacto">Contanos cómo trabajás'));
   assert.match(html, /href="\.\/desarrollo-web\.html#precios">Ver precios de desarrollo web/);
   assert.match(html, /id="solicitud-demo-status" aria-live="polite"/);
@@ -182,6 +182,25 @@ test("los seis CTA seleccionan motivos admitidos y los conservan en el envío a 
       assert.equal(payload.mensaje, "Hola");
       assert.equal(app.resets, 1);
     }
+  }
+});
+
+test("el CTA de SEO preselecciona la consulta y conserva el motivo en soporte", async () => {
+  const links = [...read("seo.html").matchAll(/href="([^"]+)">Solicitar presupuesto SEO<\/a>/g)];
+  assert.equal(links.length, 2);
+  for (const [, href] of links) {
+    const url = new URL(href, "https://example.test/seo.html");
+    assert.equal(url.pathname, "/index.html");
+    assert.equal(url.hash, "#contacto");
+    const app = setup(undefined, url.search);
+    assert.equal(app.fields.producto.value, "Otro / Consulta general");
+    assert.equal(app.fields.consulta.value, "Solicitar presupuesto SEO");
+    await app.submit();
+    assert.equal(app.calls.length, 1);
+    assert.equal(app.calls[0].url, "https://example.test/rest/v1/solicitudes_soporte");
+    const payload = JSON.parse(app.calls[0].options.body);
+    assert.equal(payload.motivo, "consulta");
+    assert.equal(payload.plan, "Solicitar presupuesto SEO");
   }
 });
 

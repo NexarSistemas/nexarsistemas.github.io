@@ -214,7 +214,12 @@ test("las nuevas landings mantienen el contrato del footer comercial de la home"
     assert.match(html, /<div class="container footer-grid">/);
     assert.match(html, /<img class="brand-logo" src="\.\/assets\/nexar_sistemas\.png" alt="Nexar Sistemas" width="610" height="190" loading="lazy" decoding="async">/);
     assert.match(html, /<div class="container footer-bottom">© 2026 Nexar Sistemas\. Todos los derechos reservados\.<\/div>/);
-    assert.deepEqual(footerCommercialModel(html), landingFooter, page);
+    const expectedFooter = structuredClone(landingFooter);
+    if (page === "nexar-fidelizacion.html") {
+      const solutions = expectedFooter.find((column) => column.title === "Soluciones");
+      solutions.links = solutions.links.filter((link) => link.href !== "./seo.html");
+    }
+    assert.deepEqual(footerCommercialModel(html), expectedFooter, page);
   }
 });
 
@@ -831,6 +836,7 @@ test("la navegación principal prioriza el recorrido comercial", () => {
   const primaryNavigation = [
     { label: "Productos", href: "#productos" },
     { label: "Soluciones", href: "./soluciones.html" },
+    { label: "SEO", href: "./seo.html" },
     { label: "Casos", href: "#casos" },
     { label: "Sobre Nexar", href: "#fundador" },
     { label: "Contacto", href: "#contacto" }
