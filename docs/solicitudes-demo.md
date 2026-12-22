@@ -94,6 +94,24 @@ La comparacion de producto y tipo de consulta ignora mayusculas, acentos y espac
 - A `solicitudes_soporte`: `nombre`, `email`, `whatsapp` (telefono), `negocio`, `producto`, `motivo`, `mensaje`, `plan` (tipo de consulta), `estado` (`pendiente`) y `technical_details` con `origen` (`web`), `telefono` y `plan_interes`.
 - En soporte, `motivo` es `otro` para `Otra consulta`, `licencia` para `Solicitar licencia` y `consulta` en los demas casos. Los datos opcionales vacios se envian como `null`; la home no tiene campo de negocio.
 
+## Motivos de soluciones y preselección
+
+Los CTA de Sistemas a medida, Digitalización de procesos y Automatización reutilizan el formulario de Inicio. Los de la home conservan `#contacto` y agregan `data-contact-reason`; los de `soluciones.html` enlazan a `./index.html?motivo=<identificador>#contacto`.
+
+| Identificador | Tipo de consulta |
+| --- | --- |
+| `sistemas-a-medida` | `Sistemas a medida` |
+| `digitalizacion` | `Digitalización de procesos` |
+| `automatizacion` | `Automatización` |
+
+La lista permitida está en las opciones de `#cf-consulta`: cada opción declara `data-contact-reason` y `data-contact-product`. Para agregar un servicio futuro, incorporar su opción y enlazar su identificador siguiendo este patrón, verificando antes su contrato de envío. El script solo aplica opciones existentes y habilitadas cuyo producto también exista. Sin parámetro o con un identificador desconocido no modifica los campos. La selección es editable y nunca reemplaza el mensaje del visitante.
+
+Los tres motivos usan `Otro / Consulta general`, por lo que conservan la derivación a `solicitudes_soporte`: `motivo = 'consulta'`, y el texto específico en `plan` y `technical_details.plan_interes`. Si el usuario cambia la selección, se envían los valores actuales del formulario.
+
+Contrato remoto verificado en modo de solo lectura el 22/12/2026: `plan` y `producto` son texto sin enumeraciones; `consulta` está permitido por el CHECK de `motivo` y la policy pública de INSERT admite `estado = 'pendiente'` sin nota administrativa. El trigger `notify_support_insert` llama a `notify_admin_email`; la Edge Function `notify-admin` v26 incluye `plan` bajo «Plan» en el correo a `soporte@nexarsistemas.com.ar`. No se requieren migraciones, cambios en Nexar Admin/Nexar Pagos ni despliegue adicional de Netlify. Esta verificación no equivale a una entrega real de correo: las pruebas de regresión interceptan el envío para evitar crear solicitudes o notificaciones de producción.
+
+Regresiones del formulario: `node --test tests/solicitud-demo.test.js`. Suite completa del repositorio: `node --test`.
+
 ## Integracion con Nexar Admin
 
 Nexar Admin no debe leer esta tabla desde frontend. Debe hacerlo desde un backend seguro.
