@@ -6,7 +6,18 @@ const vm = require("node:vm");
 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
-function setup(fetchImpl = async () => ({ ok: true })) {
+function selectOptions(id) {
+  const select = read("index.html").match(new RegExp(`<select id="${id}"[\\s\\S]*?<\\/select>`))[0];
+  return [...select.matchAll(/<option value="([^"]*)"([^>]*)>/g)].map(([, value, attributes]) => ({
+    value, disabled: /\bdisabled\b/.test(attributes),
+    dataset: {
+      contactReason: attributes.match(/data-contact-reason="([^"]*)"/)?.[1],
+      contactProduct: attributes.match(/data-contact-product="([^"]*)"/)?.[1]
+    }
+  }));
+}
+
+function setup(fetchImpl = async () => ({ ok: true }), search = "") {
   let focused;
   let submit;
   let resetCount = 0;
@@ -18,6 +29,11 @@ function setup(fetchImpl = async () => ({ ok: true })) {
   Object.assign(fields.producto, { value: "Nexar Comercio" });
   Object.assign(fields.consulta, { value: "Solicitar licencia" });
   Object.assign(fields.mensaje, { value: " Hola " });
+  fields.producto.options = selectOptions("cf-producto");
+  fields.consulta.options = selectOptions("cf-consulta");
+  const links = [...read("index.html").matchAll(/<a\b[^>]*data-contact-reason="([^"]+)"[^>]*>/g)]
+    .map(([, reason]) => ({ dataset: { contactReason: reason },
+      addEventListener(type, callback) { if (type === "click") this.click = callback; } }));
   const button = { disabled: false, textContent: "Enviar solicitud" };
   const status = { innerHTML: "", style: {}, attributes: { "aria-live": "polite" } };
   const form = {
@@ -31,14 +47,15 @@ function setup(fetchImpl = async () => ({ ok: true })) {
   const calls = [];
   const document = {
     addEventListener(type, callback) { if (type === "DOMContentLoaded") callback(); },
+    querySelectorAll(selector) { return selector === "a[data-contact-reason]" ? links : []; },
     getElementById(id) { return id === "contactForm" ? form : id === "solicitud-demo-status" ? status : null; }
   };
   vm.runInNewContext(read("assets/js/solicitud-demo.js"), {
-    document, window: { NEXAR_SUPABASE_CONFIG: { url: "https://example.test", anonKey: "public-test-key" } },
+    document, URLSearchParams, window: { location: { search }, NEXAR_SUPABASE_CONFIG: { url: "https://example.test", anonKey: "public-test-key" } },
     fetch: (url, options) => { calls.push({ url, options }); return fetchImpl(); },
     console: { warn() {}, error() {} }
   });
-  return { fields, button, status, calls, get focused() { return focused; }, get resets() { return resetCount; },
+  return { fields, links, button, status, calls, get focused() { return focused; }, get resets() { return resetCount; },
     submit: () => submit({ preventDefault() {} }) };
 }
 
@@ -120,12 +137,95 @@ test("mantiene opciones, CTA y una sola región de confirmación accesible", () 
   const html = read("index.html");
   const options = (id) => [...html.match(new RegExp(`<select id="${id}"[\\s\\S]*?<\\/select>`))[0].matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(options("cf-producto"), ["", "Nexar Comercio", "Nexar Finanzas", "Nexar Fidelización", "Diseño y desarrollo web", "Solicitud de soporte", "Otro / Consulta general"]);
-  assert.deepEqual(options("cf-consulta"), ["", "Solicitar licencia", "Solicitar descarga", "Solicitar presupuesto web", "Información general", "Consulta de precios", "Soporte técnico", "Otra consulta"]);
-  for (const label of ["Consultar por un sistema a medida", "Consultar por digitalización", "Consultar por automatización", "Contanos cómo trabajás"]) assert.ok(html.includes(`href="#contacto">${label}`));
+  assert.deepEqual(options("cf-consulta"), ["", "Solicitar licencia", "Solicitar descarga", "Solicitar presupuesto web", "Sistemas a medida", "Digitalización de procesos", "Automatización", "Información general", "Consulta de precios", "Soporte técnico", "Otra consulta"]);
+  assert.ok(html.includes('href="#contacto">Contanos cómo trabajás'));
   assert.match(html, /href="\.\/desarrollo-web\.html#precios">Ver precios de desarrollo web/);
   assert.match(html, /id="solicitud-demo-status" aria-live="polite"/);
   assert.doesNotMatch(html, /id="cf-success"/);
   assert.equal((html.match(/id="contactForm"/g) || []).length, 1);
+});
+
+const serviceReasons = [
+  ["sistemas-a-medida", "Sistemas a medida", "Consultar por un sistema a medida"],
+  ["digitalizacion", "Digitalización de procesos", "Consultar por digitalización"],
+  ["automatizacion", "Automatización", "Consultar por automatización"]
+];
+
+test("los seis CTA seleccionan motivos admitidos y los conservan en el envío a soporte", async () => {
+  const home = read("index.html");
+  const solutions = read("soluciones.html");
+  const cards = [...solutions.matchAll(/<article class="product-card">([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  for (const [reason, label, cta] of serviceReasons) {
+    assert.ok(home.includes(`href="#contacto" data-contact-reason="${reason}">${cta}`));
+    const card = cards.find((html) => html.includes(`<h3>${label}</h3>`));
+    assert.ok(card, label);
+    const href = card.match(/href="([^"]+)"/)[1];
+    const url = new URL(href, "https://example.test/soluciones.html");
+    assert.equal(url.pathname, "/index.html");
+    assert.equal(url.hash, "#contacto");
+    assert.equal(url.searchParams.get("motivo"), reason);
+
+    for (const source of ["home", "soluciones"]) {
+      const app = setup(undefined, source === "soluciones" ? url.search : "");
+      if (source === "home") app.links.find((link) => link.dataset.contactReason === reason).click();
+      assert.equal(app.fields.producto.value, "Otro / Consulta general");
+      assert.equal(app.fields.consulta.value, label);
+      assert.equal(app.fields.mensaje.value, " Hola ");
+      await app.submit();
+      assert.equal(app.calls.length, 1);
+      assert.equal(app.calls[0].url, "https://example.test/rest/v1/solicitudes_soporte");
+      const payload = JSON.parse(app.calls[0].options.body);
+      assert.equal(payload.motivo, "consulta");
+      assert.equal(payload.plan, label);
+      assert.equal(payload.technical_details.plan_interes, label);
+      assert.equal(payload.producto, "Otro / Consulta general");
+      assert.equal(payload.mensaje, "Hola");
+      assert.equal(app.resets, 1);
+    }
+  }
+});
+
+test("el usuario puede elegir cada motivo manualmente o cambiar la preselección", async () => {
+  for (const [, label] of serviceReasons) {
+    const app = setup();
+    app.fields.producto.value = "Otro / Consulta general";
+    app.fields.consulta.value = label;
+    await app.submit();
+    assert.equal(JSON.parse(app.calls[0].options.body).plan, label);
+  }
+  const app = setup(undefined, "?motivo=automatizacion");
+  app.fields.consulta.value = "Otra consulta";
+  await app.submit();
+  const payload = JSON.parse(app.calls[0].options.body);
+  assert.equal(payload.plan, "Otra consulta");
+  assert.equal(payload.motivo, "otro");
+  assert.equal(payload.technical_details.plan_interes, "Otra consulta");
+  app.links[0].click();
+  assert.equal(app.fields.consulta.value, "Sistemas a medida");
+});
+
+test("acceso directo y parámetros desconocidos no cambian el formulario", async () => {
+  for (const search of ["", "?motivo=", "?motivo=desconocido", "?motivo=toString", "?motivo=__proto__", "?motivo=%3Cscript%3E", "?producto=automatizacion"]) {
+    const app = setup(undefined, search);
+    assert.equal(app.fields.producto.value, "Nexar Comercio");
+    assert.equal(app.fields.consulta.value, "Solicitar licencia");
+    assert.equal(app.fields.mensaje.value, " Hola ");
+    await app.submit();
+    assert.equal(app.calls[0].url, "https://example.test/rest/v1/solicitudes_demo");
+  }
+});
+
+test("la preselección usa las opciones del formulario para futuros servicios", () => {
+  const app = setup();
+  app.fields.consulta.options.push({ value: "Servicio futuro", disabled: false,
+    dataset: { contactReason: "servicio-futuro", contactProduct: "Otro / Consulta general" } });
+  app.links[0].dataset.contactReason = "servicio-futuro";
+  app.links[0].click();
+  assert.equal(app.fields.consulta.value, "Servicio futuro");
+  app.fields.consulta.options.at(-1).dataset.contactProduct = "Producto inexistente";
+  app.fields.consulta.value = "Otra consulta";
+  app.links[0].click();
+  assert.equal(app.fields.consulta.value, "Otra consulta");
 });
 
 test("los enlaces de consulta conservan el autocompletado y no pisan mensajes existentes", () => {

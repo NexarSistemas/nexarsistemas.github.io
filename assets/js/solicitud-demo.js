@@ -69,6 +69,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return "";
   }
 
+  // Las opciones del formulario son la lista permitida para enlaces y parámetros.
+  function selectContactReason(reason) {
+    if (!reason) return;
+    const inquiry = getField("plan_interes");
+    const product = getField("producto");
+    if (!inquiry || !product) return;
+    const option = Array.from(inquiry.options).find(
+      (item) => !item.disabled && item.dataset.contactReason === reason
+    );
+    if (!option || !Array.from(product.options).some(
+      (item) => !item.disabled && item.value === option.dataset.contactProduct
+    )) return;
+
+    product.value = option.dataset.contactProduct;
+    inquiry.value = option.value;
+  }
+
+  selectContactReason(new URLSearchParams(window.location.search).get("motivo"));
+  document.querySelectorAll("a[data-contact-reason]").forEach((link) => {
+    link.addEventListener("click", () => selectContactReason(link.dataset.contactReason));
+  });
+
   function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
