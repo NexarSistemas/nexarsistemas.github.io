@@ -1,13 +1,10 @@
 # Exhibición fiscal de precios — #130
 
-Estado al 22/12/2026: **implementación en Draft; publicación bloqueada por confirmación fiscal**.
-El titular autoriza exhibición uniforme en todos los precios comerciales públicos, cualquiera
-sea su régimen. El alta como monotributista está en trámite: no acredita condición efectiva,
-alícuota, impuestos incluidos ni importe neto. Ninguno de los 13 valores netos está confirmado.
-El texto pendiente es una ayuda de revisión; **no constituye cumplimiento fiscal definitivo**.
+El titular confirmó en la solicitud de esta PR adoptar el monotributo como criterio fiscal y establecer los 13 netos iguales a los finales, bajo el supuesto de que no inciden otros impuestos nacionales indirectos. El alta sigue en trámite y no se verificó documentalmente. Revisar el criterio si cambia la condición fiscal o los tributos aplicables.
 
 ## Fuentes oficiales y alcance
 
+- [Ley 24.977, anexo art. 6 (texto actualizado)](https://www.argentina.gob.ar/normativa/nacional/norma-51609/actualizacion): establece un impuesto integrado sustitutivo de ganancias y del IVA para las operaciones comprendidas de pequeños contribuyentes adheridos. Es el fundamento del criterio adoptado; no acredita el alta ni demuestra por sí sola la ausencia de otros impuestos.
 - [Ley 27.743, art. 99, Biblioteca ARCA (estado vigente)](https://biblioteca.afip.gob.ar/dcp/LEY_C_027743_2024_06_27): exige precio final y neto de IVA y demás impuestos nacionales indirectos en publicaciones a consumidores finales. El texto legal usa la leyenda abreviada; la presentación sigue la leyenda completa reglamentaria.
 - [Resolución 4/2025, arts. 1, 2 b/c, 3 y 7](https://www.argentina.gob.ar/normativa/nacional/resolucion-4-2025-408455/texto): la leyenda completa es «PRECIO SIN IMPUESTOS NACIONALES», con importe neto en tipografía menor, legible, accesible antes de comprar. Incluye publicidad por cualquier medio; aplicación desde 01/04/2025.
 - [Modificaciones/complementos oficiales de Res. 4/2025](https://www.argentina.gob.ar/normativa/nacional/resolucion-4-2025-408455/normas-modifican): la consulta identifica la [Resolución Conjunta 2/2025](https://www.argentina.gob.ar/normativa/nacional/norma-411312), relativa a farmacias y medicamentos bajo receta; no modifica el patrón para software/servicios web. No se identificó modificación del inciso 2 c en las fuentes consultadas. Revalidar antes de publicar si transcurre tiempo.
@@ -18,8 +15,7 @@ La obligación legal citada refiere a destinatarios/consumidores finales; una co
 para consumo final no se excluye por la etiqueta B2B. Este sitio no segmenta por condición fiscal
 del comprador. Se aplica además la decisión comercial uniforme del titular, sin afirmar que
 la norma alcanza del mismo modo operaciones B2B que no sean de consumo final.
-No hay exención técnica por condición de monotributista. El importe concreto, incluso una
-eventual igualdad entre neto y final, requiere validación del titular/contador.
+La igualdad de neto y final responde a la confirmación del titular y al supuesto indicado; no implica verificar documentalmente el alta.
 
 ## Inventario de superficies
 
@@ -30,7 +26,7 @@ eventual igualdad entre neto y final, requiere validación del titular/contador.
 | `desarrollo-web.html` | 6 | Tres implementaciones y tres mantenimientos, todos «Desde» |
 | `nexar-kit.html` | 31 | Folletos, feed, stories, valor futuro, copy sugerido y dos listas del documento comercial |
 | `vendedores/material-comercial.html` | 12 | Dos listas por producto; se cubre aunque el portal requiera sesión |
-| **Total** | **56** | Todos con leyenda estática y neto pendiente |
+| **Total** | **56** | Todos con leyenda estática y neto igual al final |
 
 | Clave central | Precio final ARS | Condición original |
 | --- | ---: | --- |
@@ -63,26 +59,17 @@ conserva su texto original dentro de `.fiscal-final`, seguido de un `small.fisca
 tipografía y colores del contexto, reduce el tamaño de la nota y permite salto de línea.
 La leyenda existe en HTML para lectores, impresión, selección/copia y navegación sin JS.
 Los lienzos sociales con precios crecen verticalmente para evitar recortes: sus proporciones
-de exportación deben revisarse al confirmar netos, antes de producir piezas 1:1 o 9:16.
+de exportación deben revisarse antes de producir piezas 1:1 o 9:16.
 
 `data/fiscal-prices.json` contiene finales en centavos **solo para verificar**, netos explícitos
 y evidencia de aprobación. El JSON no altera cobros ni facturación. No existe cálculo de IVA
 ni una alícuota predeterminada: registrar los netos en centavos que apruebe el titular/contador.
 Las claves distinguen producto e importe; separar claves si dos ofertas de igual importe
-tienen distinto tratamiento. La referencia futura también necesita aprobación propia.
+tienen distinto tratamiento. La referencia futura está incluida en la confirmación del titular.
 
-1. Confirmar condición fiscal efectiva, tributos nacionales indirectos incluidos y neto de
-   cada oferta con titular/contador. Registrar fecha, criterio y referencia pública no sensible
-   en `evidence`; no adjuntar CUIT, constancias ni documentación privada al repositorio público.
-2. Completar los 13 `netCents`, fijar `status: "confirmed"` solo tras aprobación de todos y
-   ejecutar `node scripts/fiscal-prices.js`. Se formatea a dos decimales sin recalcular impuestos.
-3. Ejecutar `node scripts/fiscal-prices.js --check --release`: rechaza pendientes, falta de
-   evidencia, centavos inválidos y HTML desactualizado. Es una verificación manual obligatoria
-   previa a publicación, no una barrera integrada al hosting. La PR Draft es el bloqueo operativo.
-4. Actualizar las regresiones de estado pendiente al estado aprobado, verificar todos los
-   precios, calificadores y piezas del Kit en móvil/escritorio e impresión. Solicitar
-   `@codex review` **solo cuando los importes estén confirmados**. No mergear ni desplegar sin
-   autorización del titular; no cerrar #130 mientras falte validación fiscal.
+1. Ante cambios de régimen, impuestos, ofertas o precios, confirmar el criterio aplicable con el titular o contador y registrar evidencia no sensible en `evidence`. No incorporar documentación privada.
+2. Actualizar `finalCents` y `netCents` por oferta, manteniendo `status: "confirmed"` solo con criterio aprobado. Ejecutar `node scripts/fiscal-prices.js` para regenerar los HTML estáticos.
+3. Ejecutar `node scripts/fiscal-prices.js --check --release`, pruebas focalizadas y `git diff --check`. El control de publicación es manual, no está integrado al hosting. Verificar piezas del Kit antes de exportarlas.
 
 Para #129: agregar claves SEO separadas por plan y concepto (implementación/abono), mantener
 «Desde», moneda y periodicidad en el texto final, usar el mismo marcado y CSS, ampliar `pages`

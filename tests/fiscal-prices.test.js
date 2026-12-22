@@ -21,7 +21,7 @@ test("cada precio comercial tiene leyenda estática, también sin JavaScript", (
     const html = read(page);
     const blocks = [...html.matchAll(/<span class="fiscal-price"><span class="fiscal-final">([^<]+)<\/span><small class="fiscal-note" data-fiscal-key="([\w-]+)">([^<]+)<\/small><\/span>/g)];
     assert.equal(blocks.length, counts[i], page);
-    assert.equal((html.match(/\$\d/g) || []).length, blocks.length, `precio descubierto en ${page}`);
+    assert.equal((html.replace(/<small class="fiscal-note"[^>]*>[^<]*<\/small>/g, "").match(/\$\d/g) || []).length, blocks.length, `precio descubierto en ${page}`);
     for (const [, final, key, note] of blocks) {
       const cents = Number(final.match(/\$([\d.]+)/)[1].replaceAll(".", "")) * 100;
       assert.equal(cents, config.prices[key].finalCents, key);
@@ -32,15 +32,15 @@ test("cada precio comercial tiene leyenda estática, también sin JavaScript", (
   });
 });
 
-test("el inventario central bloquea netos no respaldados y publicación pendiente", () => {
-  assert.equal(config.status, "pending");
+test("el criterio confirmado conserva los 13 netos iguales a los finales", () => {
+  assert.equal(config.status, "confirmed");
+  assert.ok(config.evidence);
+  assert.equal(Object.keys(config.prices).length, 13);
   for (const [key, price] of Object.entries(config.prices)) {
-    assert.equal(price.netCents, null);
-    assert.equal(fiscalText(config, key), pending);
+    assert.equal(price.netCents, price.finalCents, key);
+    assert.notEqual(fiscalText(config, key), pending);
   }
-  const result = spawnSync(process.execPath, ["scripts/fiscal-prices.js", "--check", "--release"], { cwd: root, encoding: "utf8" });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Publicación fiscal bloqueada/);
+  assert.equal(spawnSync(process.execPath, ["scripts/fiscal-prices.js", "--check", "--release"], { cwd: root }).status, 0);
 });
 
 test("solo se muestran centavos confirmados con evidencia, sin presumir alícuota", () => {
