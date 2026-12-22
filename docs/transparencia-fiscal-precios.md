@@ -24,9 +24,10 @@ La igualdad de neto y final responde a la confirmación del titular y al supuest
 | `nexar-comercio.html` | 4 | Básica, Pro, Full fundador y precio tachado/futuro |
 | `nexar-finanzas.html` | 3 | Básica, Pro y Full |
 | `desarrollo-web.html` | 6 | Tres implementaciones y tres mantenimientos, todos «Desde» |
+| `seo.html` | 6 | Implementación y abono mensual de tres planes, todos «Desde» |
 | `nexar-kit.html` | 31 | Folletos, feed, stories, valor futuro, copy sugerido y dos listas del documento comercial |
 | `vendedores/material-comercial.html` | 12 | Dos listas por producto; se cubre aunque el portal requiera sesión |
-| **Total** | **56** | Todos con leyenda estática y neto igual al final |
+| **Total** | **62** | Todos con leyenda estática y neto igual al final |
 
 | Clave central | Precio final ARS | Condición original |
 | --- | ---: | --- |
@@ -43,13 +44,19 @@ La igualdad de neto y final responde a la confirmación del titular y al supuest
 | web-20000 | Desde $20.000/mes | Mantenimiento Básico |
 | web-35000 | Desde $35.000/mes | Mantenimiento Profesional |
 | web-60000 | Desde $60.000/mes | Mantenimiento Empresarial |
+| seo-esencial-implementacion | Desde $149.900 | Esencial, implementación |
+| seo-esencial-mensual | Desde $79.900 | Esencial, mensual |
+| seo-profesional-implementacion | Desde $249.900 | Profesional, implementación |
+| seo-profesional-mensual | Desde $149.900 | Profesional, mensual |
+| seo-avanzado-implementacion | Desde $399.900 | Avanzado, implementación |
+| seo-avanzado-mensual | Desde $249.900 | Avanzado, mensual |
 
 Se revisaron HTML, JSON, SVG y referencias de importes: no hay ofertas con precios en JSON-LD;
 el JSON-LD de Inicio describe la organización. Inicio, Soluciones, Fidelización, comparativas,
 aliases históricos y retornos no publican importes comerciales adicionales. «Solicitar
 presupuesto», demos sin cargo y porcentajes de comisión no son importes de venta a transformar.
 `docs/servicios-web.md` es documentación técnica de la oferta, no una página comercial;
-sus valores permanecen alineados con los finales. SEO #129 aún no está implementado.
+sus valores permanecen alineados con los finales. SEO #129 está incorporado al inventario.
 
 ## Patrón estático y actualización central
 
@@ -71,10 +78,11 @@ tienen distinto tratamiento. La referencia futura está incluida en la confirmac
 2. Actualizar `finalCents` y `netCents` por oferta, manteniendo `status: "confirmed"` solo con criterio aprobado. Ejecutar `node scripts/fiscal-prices.js` para regenerar los HTML estáticos.
 3. Ejecutar `node scripts/fiscal-prices.js --check --release`, pruebas focalizadas y `git diff --check`. El control de publicación es manual, no está integrado al hosting. Verificar piezas del Kit antes de exportarlas.
 
-Para #129: agregar claves SEO separadas por plan y concepto (implementación/abono), mantener
-«Desde», moneda y periodicidad en el texto final, usar el mismo marcado y CSS, ampliar `pages`
-del generador y el inventario/test de superficies. No reutilizar un neto por coincidencia de
-importe entre productos. No inferir una tasa a partir de los precios orientativos de la issue.
+SEO utiliza claves separadas por plan y concepto (implementación/abono) y figura en `pages`
+del generador. Cada entrada SEO usa `from: true` para mantener «Desde» en la leyenda fiscal;
+el HTML mantiene «Desde» en el precio final y distingue la periodicidad. Al agregar superficies,
+actualizar `pages` y el inventario/test. No reutilizar un neto por coincidencia de importe entre
+productos ni inferir una tasa a partir de precios orientativos.
 
 ## Validación
 
@@ -84,7 +92,7 @@ Además: `node scripts/fiscal-prices.js --check`, `git diff --check` y `git stat
 La verificación visual usa Chromium a 1440 y 390 px, sin JS ni peticiones externas, con todos
 los paneles del Kit visibles por separado; se revisan tamaño menor, legibilidad y recortes.
 
-Resultado de esta implementación: 10 pruebas focalizadas y 104 pruebas de la suite completa
+Resultado de la implementación fiscal original: 10 pruebas focalizadas y 104 pruebas de la suite completa
 aprobadas (una ejecución completa). Los 18 escenarios visuales no presentan desbordamiento
 horizontal ni leyendas recortadas, y mantienen la nota menor que el importe final. Se verificó
 además contra `origin/main` que, retirando únicamente el nuevo marcado fiscal y su enlace CSS,

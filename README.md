@@ -27,6 +27,7 @@ La versión anterior al rediseño está respaldada, local y remotamente, en:
 - `nexar-finanzas.html`: producto, funciones y planes confirmados
 - `nexar-fidelizacion.html`: producto de fidelización para comercios y marcas
 - `desarrollo-web.html`: servicio de desarrollo web y procesos digitales
+- `seo.html`: servicio de SEO técnico, editorial y local
 - `juegos/`: catálogo estático Nexar Play de juegos publicados
 - `mercadopago-exito.html`: retorno aprobado
 - `mercadopago-pendiente.html`: retorno pendiente
