@@ -203,6 +203,10 @@ function footerCommercialModel(html) {
 test("las nuevas landings mantienen el contrato del footer comercial de la home", () => {
   const homeFooter = footerCommercialModel(read("index.html"));
   assert.equal(homeFooter.length, 5);
+  // Las otras landings conservan su enlace existente a Productos.
+  const landingFooter = structuredClone(homeFooter);
+  landingFooter.find((column) => column.title === "Productos")
+    .links.find((link) => link.label === "Nexar Fidelización").href = "./index.html#productos";
 
   for (const page of ["nexar-fidelizacion.html", "desarrollo-web.html"]) {
     const html = read(page);
@@ -210,7 +214,7 @@ test("las nuevas landings mantienen el contrato del footer comercial de la home"
     assert.match(html, /<div class="container footer-grid">/);
     assert.match(html, /<img class="brand-logo" src="\.\/assets\/nexar_sistemas\.png" alt="Nexar Sistemas" width="610" height="190" loading="lazy" decoding="async">/);
     assert.match(html, /<div class="container footer-bottom">© 2026 Nexar Sistemas\. Todos los derechos reservados\.<\/div>/);
-    assert.deepEqual(footerCommercialModel(html), homeFooter, page);
+    assert.deepEqual(footerCommercialModel(html), landingFooter, page);
   }
 });
 
@@ -272,6 +276,22 @@ test("fidelización distingue modalidades, flujos y contactos", () => {
   assert.match(html, /href="\.\/index\.html#contacto">Solicitar información/);
   assert.match(html, /href="https:\/\/wa\.me\/5492646616948\?text=[^"]+" target="_blank" rel="noopener">Hablar por WhatsApp/);
   assert.doesNotMatch(html, /implementación de Nexar Fidelización/);
+});
+
+test("fidelización prioriza la demo comercial y conserva la descarga Android", () => {
+  const html = read("nexar-fidelizacion.html");
+  const hero = html.match(/<section class="page-hero">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  const links = [...hero.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
+  assert.equal(links[0][1], "button");
+  assert.equal(links[0][3], "Solicitar demo comercial");
+  const demo = new URL(links[0][2]);
+  assert.equal(demo.origin + demo.pathname, "https://wa.me/5492646616948");
+  assert.match(demo.searchParams.get("text"), /demo comercial de Nexar Fidelización/i);
+  assert.deepEqual(links[1].slice(1), ["button button-outline", "./fidelizacion/descargar/", "Descargar app para Android"]);
+  const footer = footerCommercialModel(read("index.html"));
+  assert.equal(footer.find((column) => column.title === "Productos")
+    .links.find((link) => link.label === "Nexar Fidelización").href, "./nexar-fidelizacion.html");
 });
 
 test("la navegación autenticada del portal permanece visible hasta 960 px", () => {
@@ -1048,6 +1068,6 @@ test("la descarga de Nexar Fidelización enlaza directamente al APK de la versi�
   assert.doesNotMatch(page, /api\.github\.com|\bfetch\s*\(|releases\/latest/);
   assert.match(page, /Actualizar la versión y la URL del APK en cada Release/);
   assert.ok(page.includes("https://nexarsistemas.com.ar/fidelizacion/descargar/"));
-  assert.ok(read("nexar-fidelizacion.html").includes('href="./fidelizacion/descargar/">Descargar para Android'));
+  assert.ok(read("nexar-fidelizacion.html").includes('href="./fidelizacion/descargar/">Descargar app para Android'));
   assert.ok(read("sitemap.xml").includes("https://nexarsistemas.com.ar/fidelizacion/descargar/"));
 });
