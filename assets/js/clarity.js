@@ -173,7 +173,7 @@
       <h2 id="nexar-cookie-consent-title">Tu privacidad importa</h2>
       <p>
         Usamos cookies de analítica de Microsoft Clarity para entender cómo se utiliza el sitio y mejorarlo.
-        Podés aceptar o rechazar estas cookies. <a href="./legal.html#cookies">Más información</a>.
+        Podés aceptar o rechazar estas cookies. <a href="/legal.html#cookies">Más información</a>.
       </p>
       <div class="nexar-cookie-consent-actions">
         <button type="button" class="nexar-cookie-consent-reject" data-consent-choice="rejected">Rechazar</button>
