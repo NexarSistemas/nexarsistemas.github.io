@@ -836,6 +836,7 @@ test("la navegación principal prioriza el recorrido comercial", () => {
   const primaryNavigation = [
     { label: "Productos", href: "#productos" },
     { label: "Soluciones", href: "./soluciones.html" },
+    { label: "Desarrollo web", href: "./desarrollo-web.html" },
     { label: "SEO", href: "./seo.html" },
     { label: "Casos", href: "#casos" },
     { label: "Sobre Nexar", href: "#fundador" },
@@ -843,6 +844,7 @@ test("la navegación principal prioriza el recorrido comercial", () => {
   ];
 
   for (const nav of [desktopNav, mobileNav]) {
+    assert.match(nav, /<details class="services-nav">\s*<summary>Servicios<\/summary>\s*<div class="services-nav-links">\s*<a href="\.\/desarrollo-web\.html">Desarrollo web<\/a>\s*<a href="\.\/seo\.html">SEO<\/a>\s*<\/div>\s*<\/details>/);
     const links = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
       .map((match) => ({
         label: match[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(),
