@@ -918,7 +918,8 @@ test("la home conserva preguntas, consentimiento y contacto accesible", () => {
   for (const id of ["fundador", "preguntas", "contacto", "productos", "casos", "comparacion", "planes", "clientes", "servicios-web", "nexar-play"]) {
     assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, id);
   }
-  assert.match(html, /<form class="newsletter-form" id="newsletterForm" novalidate>[\s\S]*?id="newsletter-status" aria-live="polite"[\s\S]*?id="newsletter-email"[^>]*required[\s\S]*?id="newsletter-consent" name="consentimiento" required/);
+  assert.match(html, /<form [^>]*id="contactForm" method="post" data-clarity-mask="true"/);
+  assert.match(html, /<form class="newsletter-form" id="newsletterForm" method="post" data-clarity-mask="true" novalidate>[\s\S]*?id="newsletter-status" aria-live="polite"[\s\S]*?id="newsletter-email"[^>]*required[\s\S]*?id="newsletter-consent" name="consentimiento" required/);
   assert.match(html, /href="https:\/\/wa\.me\/5492646616948"[^>]*>\s*<span[^>]*>W<\/span>WhatsApp: \+5492646616948<\/a>/);
   assert.doesNotMatch(html, /<section class="final-cta">/);
   const css = read("css/site.css");

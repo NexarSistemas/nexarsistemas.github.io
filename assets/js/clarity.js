@@ -1,5 +1,10 @@
 (() => {
   const CLARITY_PROJECT_ID = "ymxf7jer2e";
+  const MEASURED_PATHS = new Set([
+    "/", "/index.html", "/soluciones.html", "/nexar-comercio.html",
+    "/nexar-finanzas.html", "/nexar-fidelizacion.html", "/desarrollo-web.html",
+    "/seo.html", "/juegos/", "/juegos/index.html"
+  ]);
   const CONSENT_STORAGE_KEY = "nexar_cookie_consent";
   const hostname = String(window.location.hostname || "").toLowerCase();
   const pathname = String(window.location.pathname || "/");
@@ -10,47 +15,124 @@
     return;
   }
 
+  let sessionConsent = null;
+  let useSessionConsent = false;
+
+  const isConsent = (value) => value === "accepted" || value === "rejected";
+
   const getStoredConsent = () => {
+    if (useSessionConsent) {
+      return sessionConsent;
+    }
     try {
       const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      return value === "accepted" || value === "rejected" ? value : null;
+      return isConsent(value) ? value : null;
     } catch (_) {
-      return null;
+      return sessionConsent;
     }
   };
 
   const storeConsent = (value) => {
+    sessionConsent = value;
     try {
       window.localStorage.setItem(CONSENT_STORAGE_KEY, value);
+      useSessionConsent = false;
     } catch (_) {
-      // Si localStorage no está disponible, la elección se aplica igualmente a la sesión actual.
+      useSessionConsent = true;
     }
   };
 
-  window.clarity = window.clarity || function() {
-    (window.clarity.q = window.clarity.q || []).push(arguments);
+  let clarityScript = null;
+  let clarityAnalyticsConsent = null;
+
+  const canMeasure = () => {
+    if (!MEASURED_PATHS.has(pathname) || window.location.search || window.location.hash) {
+      return false;
+    }
+    if (!document.referrer) {
+      return true;
+    }
+    const referrer = new URL(document.referrer);
+    return !referrer.search && !referrer.hash && (referrer.pathname === "/"
+      || (referrer.origin === window.location.origin
+        && (MEASURED_PATHS.has(referrer.pathname) || referrer.pathname === "/legal.html")));
   };
 
-  const applyClarityConsent = (value) => {
-    const analyticsGranted = value === "accepted";
+  const queueClarity = (...args) => {
+    queueClarity.q.push(args);
+  };
+  queueClarity.q = [];
+
+  const sendClarityConsent = (analyticsStorage) => {
+    if (clarityAnalyticsConsent === analyticsStorage) {
+      return;
+    }
     window.clarity("consentv2", {
       ad_Storage: "denied",
-      analytics_Storage: analyticsGranted ? "granted" : "denied"
+      analytics_Storage: analyticsStorage
     });
+    clarityAnalyticsConsent = analyticsStorage;
   };
 
-  const initialConsent = getStoredConsent();
-  applyClarityConsent(initialConsent === "accepted" ? "accepted" : "rejected");
+  const loadClarity = () => {
+    if (!canMeasure()) {
+      return;
+    }
+    if (clarityScript) {
+      sendClarityConsent("granted");
+      return;
+    }
 
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://www.clarity.ms/tag/" + CLARITY_PROJECT_ID;
-  const firstScript = document.getElementsByTagName("script")[0];
-  if (firstScript && firstScript.parentNode) {
-    firstScript.parentNode.insertBefore(script, firstScript);
-  } else {
+    window.clarity = queueClarity;
+    queueClarity.q.length = 0;
+    sendClarityConsent("granted");
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    script.src = "https://www.clarity.ms/tag/" + CLARITY_PROJECT_ID;
+    script.addEventListener("error", () => {
+      script.remove();
+      clarityScript = null;
+      clarityAnalyticsConsent = null;
+    }, { once: true });
+    clarityScript = script;
     document.head.appendChild(script);
-  }
+  };
+
+  const clearClarityCookies = () => {
+    for (const name of ["_clck", "_clsk"]) {
+      const expired = name + "=; Max-Age=0; Path=/";
+      document.cookie = expired;
+      document.cookie = expired + "; Domain=nexarsistemas.com.ar";
+      if (hostname === "www.nexarsistemas.com.ar") {
+        document.cookie = expired + "; Domain=" + hostname;
+      }
+    }
+  };
+
+  const applyConsent = (value) => {
+    if (value === "accepted") {
+      loadClarity();
+      return;
+    }
+    try {
+      if (clarityScript) {
+        if (window.clarity === queueClarity && clarityAnalyticsConsent !== "denied") {
+          queueClarity.q.length = 0;
+        }
+        // El SDK puede enviar un último lote o reiniciar sin cookies.
+        sendClarityConsent("denied");
+      }
+    } finally {
+      clearClarityCookies();
+      if (clarityScript && !useSessionConsent) {
+        // El rechazo ya está guardado. El nuevo documento no carga la etiqueta.
+        // Esta recarga no cancela solicitudes ya iniciadas ni garantiza el corte.
+        window.location.reload();
+      }
+    }
+  };
 
   const ensureConsentStyles = () => {
     if (document.getElementById("nexar-cookie-consent-styles")) {
@@ -153,9 +235,12 @@
   };
 
   const setConsent = (value) => {
+    if (!isConsent(value)) {
+      return;
+    }
     storeConsent(value);
-    applyClarityConsent(value);
     closeBanner();
+    applyConsent(value);
   };
 
   const ensureBanner = () => {
@@ -172,8 +257,8 @@
     banner.innerHTML = `
       <h2 id="nexar-cookie-consent-title">Tu privacidad importa</h2>
       <p>
-        Usamos cookies de analítica de Microsoft Clarity para entender cómo se utiliza el sitio y mejorarlo.
-        Podés aceptar o rechazar estas cookies. <a href="/legal.html#cookies">Más información</a>.
+        Usamos Microsoft Clarity para medir el uso de las páginas públicas habilitadas si aceptás las cookies de analítica.
+        Podés aceptar, rechazar o cambiar tu elección. <a href="/legal.html#cookies">Más información</a>.
       </p>
       <div class="nexar-cookie-consent-actions">
         <button type="button" class="nexar-cookie-consent-reject" data-consent-choice="rejected">Rechazar</button>
@@ -222,11 +307,31 @@
     set: setConsent
   };
 
-  const initializeUi = () => {
-    bindPreferenceButtons();
-    if (!initialConsent) {
+  const syncConsent = () => {
+    const consent = getStoredConsent();
+    applyConsent(consent);
+    if (consent) {
+      closeBanner();
+    } else {
       openPreferences();
     }
+  };
+
+  const initializeUi = () => {
+    bindPreferenceButtons();
+    syncConsent();
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea === window.localStorage
+          && (event.key === CONSENT_STORAGE_KEY || event.key === null)) {
+        useSessionConsent = false;
+        syncConsent();
+      }
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        syncConsent();
+      }
+    });
   };
 
   if (document.readyState === "loading") {
