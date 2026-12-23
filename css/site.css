@@ -109,8 +109,8 @@ a {
 }
 
 .brand-logo {
-    width: 150px;
-    height: auto;
+    width: auto;
+    height: 42px;
     display: block;
     object-fit: contain;
 }
@@ -1890,7 +1890,7 @@ a {
     }
 
     .brand-logo {
-        width: 125px;
+        height: 37px;
     }
 
     .header-actions > .button {
