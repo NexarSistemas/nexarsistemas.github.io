@@ -129,6 +129,39 @@ a {
     color: var(--green-dark);
 }
 
+.services-nav { position: relative; }
+.services-nav summary { cursor: pointer; list-style: none; }
+.services-nav summary::-webkit-details-marker { display: none; }
+.services-nav summary::after { content: " ▾"; }
+.header-nav .services-nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 180px;
+    display: grid;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    box-shadow: 0 18px 45px rgba(11, 34, 57, 0.15);
+}
+.header-nav .services-nav-links a { padding: 10px 12px; border-radius: 7px; }
+.header-nav .services-nav-links a:hover { background: var(--mint); }
+.mobile-nav .services-nav summary {
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 10px 12px;
+    border: 0;
+    color: var(--navy);
+    font-size: 14px;
+    font-weight: 700;
+}
+.mobile-nav[open] .services-nav summary::before { content: none; }
+.mobile-nav .services-nav-links { display: grid; padding-left: 12px; }
+.mobile-nav-links:has(.services-nav) { max-height: calc(100vh - 100px); overflow-y: auto; }
+.services-nav:not([open]) .services-nav-links { display: none; }
+
 .header-actions {
     display: flex;
     align-items: center;
