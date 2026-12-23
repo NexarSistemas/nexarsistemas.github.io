@@ -197,7 +197,41 @@ a {
 
 .mobile-nav-links:has(.services-nav) {
     max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
     overflow-y: auto;
+}
+
+.corporate-header .header-nav {
+    gap: clamp(16px, 2vw, 27px);
+}
+
+.corporate-header .header-actions > .button {
+    display: inline-flex;
+}
+
+.corporate-header a[aria-current="page"],
+.site-footer a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    padding-block: 12px;
+}
+
+.page-nav a {
+    padding-block: 6px;
+    color: var(--green-dark);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+main:has(> .page-nav) [id] {
+    scroll-margin-top: 88px;
 }
 
 .header-actions {

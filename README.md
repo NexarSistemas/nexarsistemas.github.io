@@ -21,7 +21,7 @@ La versión anterior al rediseño está respaldada, local y remotamente, en:
 
 ## Páginas públicas vigentes
 
-- `index.html`: marca, productos, soluciones, contacto y acceso secundario a Vendedores
+- `index.html`: marca, productos, soluciones y contacto
 - `soluciones.html`: soluciones digitales para empresas, comercios y profesionales
 - `nexar-comercio.html`: producto, funciones, rubros y planes confirmados
 - `nexar-finanzas.html`: producto, funciones y planes confirmados
@@ -41,6 +41,8 @@ La versión anterior al rediseño está respaldada, local y remotamente, en:
 - `vendedores/perfil.html`: perfil y cambio de contraseña
 
 `css/site.css` centraliza el sistema visual público. `vendedores/css/portal-vendedor.css` agrega únicamente los componentes específicos del portal.
+
+La [matriz de navegación corporativa](docs/navegacion-corporativa.md) documenta las páginas, sus destinos y las excepciones. Para actualizar los enlaces compartidos, editar `scripts/sync-corporate-navigation.cjs` y ejecutarlo con Node.
 
 Para incorporar una aplicación pública futura se agrega una tarjeta siguiendo el patrón `.product-card` y una página de producto que reutilice header, tokens, botones, secciones y footer. No se requiere un CMS ni otro framework.
 
@@ -87,7 +89,7 @@ node tests/public-site.test.js
 
 ## Solicitudes de contacto, vendedores y novedades con Supabase
 
-El formulario público registra solicitudes en `public.solicitudes_demo` o `public.solicitudes_soporte`, según el tipo de consulta, mediante `assets/js/solicitud-demo.js`. La home comercial ya no contiene el formulario grande de alta de vendedores: mantiene únicamente el acceso secundario a `Vendedores`. El formulario fue reubicado, no eliminado: desde `vendedores/index.html` se puede ingresar al portal existente o enviar una solicitud para convertirse en vendedor. La postulación se realiza desde `vendedores/index.html`, mientras la suscripción a novedades continúa en la home; ambos envían sus datos a `https://nexarsistemas.netlify.app/.netlify/functions/home-form-submissions` como contingencia por el certificado TLS vencido de `api.nexarsistemas.com.ar`. La reparación definitiva del certificado API queda pendiente; la configuración global del backend permanece intacta. La Netlify Function valida el payload, aplica rate limiting nativo de Netlify y, con credenciales solo server-side, consulta `public.find_home_submission_by_email` para identificar emails de forma exacta y case-insensitive antes de insertar o renovar consentimiento en `public.solicitudes_vendedores` y `public.suscripciones_novedades`.
+El formulario público registra solicitudes en `public.solicitudes_demo` o `public.solicitudes_soporte`, según el tipo de consulta, mediante `assets/js/solicitud-demo.js`. La navegación corporativa oculta temporalmente el acceso a Vendedores durante su migración. El formulario fue reubicado, no eliminado: desde `vendedores/index.html` se puede ingresar al portal existente o enviar una solicitud para convertirse en vendedor. La postulación se realiza desde `vendedores/index.html`, mientras la suscripción a novedades continúa en la home; ambos envían sus datos a `https://nexarsistemas.netlify.app/.netlify/functions/home-form-submissions` como contingencia por el certificado TLS vencido de `api.nexarsistemas.com.ar`. La reparación definitiva del certificado API queda pendiente; la configuración global del backend permanece intacta. La Netlify Function valida el payload, aplica rate limiting nativo de Netlify y, con credenciales solo server-side, consulta `public.find_home_submission_by_email` para identificar emails de forma exacta y case-insensitive antes de insertar o renovar consentimiento en `public.solicitudes_vendedores` y `public.suscripciones_novedades`.
 
 El frontend usa únicamente:
 
@@ -147,7 +149,7 @@ No se modifican webhooks ni contratos server-side con `nexar-pagos`.
 
 ## Portal de vendedores
 
-`vendedores/index.html` es el punto de entrada público del circuito de vendedores. Ofrece el ingreso al portal autenticado mediante `vendedores/login.html` y el formulario para enviar una solicitud de incorporación. La home conserva únicamente el acceso secundario a Vendedores.
+`vendedores/index.html` es el punto de entrada público del circuito de vendedores. Ofrece el ingreso al portal autenticado mediante `vendedores/login.html` y el formulario para enviar una solicitud de incorporación. El punto de entrada sigue disponible mediante su URL directa.
 
 El frontend autenticado usa Supabase Auth y el contrato `auth.users → perfiles → vendedor_id → RLS`.
 El login usa email y contraseña de Auth; dashboard, perfil, licencias y comisiones se consultan con la sesión autenticada y los permisos de RLS. El perfil solo solicita los campos permitidos por M06.5 y actualiza directamente email de contacto, teléfono y alias/CBU.
