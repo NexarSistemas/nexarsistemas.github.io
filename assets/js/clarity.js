@@ -1,5 +1,4 @@
 (() => {
-  const CLARITY_PROJECT_ID = "ymxf7jer2e";
   const CONSENT_STORAGE_KEY = "nexar_cookie_consent";
   const hostname = String(window.location.hostname || "").toLowerCase();
   const pathname = String(window.location.pathname || "/");
@@ -10,47 +9,45 @@
     return;
   }
 
+  let sessionConsent = null;
+  let useSessionConsent = false;
+
+  const isConsent = (value) => value === "accepted" || value === "rejected";
+
   const getStoredConsent = () => {
+    if (useSessionConsent) {
+      return sessionConsent;
+    }
     try {
       const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-      return value === "accepted" || value === "rejected" ? value : null;
+      return isConsent(value) ? value : null;
     } catch (_) {
-      return null;
+      return sessionConsent;
     }
   };
 
   const storeConsent = (value) => {
+    sessionConsent = value;
     try {
       window.localStorage.setItem(CONSENT_STORAGE_KEY, value);
+      useSessionConsent = false;
     } catch (_) {
-      // Si localStorage no está disponible, la elección se aplica igualmente a la sesión actual.
+      useSessionConsent = true;
     }
   };
 
-  window.clarity = window.clarity || function() {
-    (window.clarity.q = window.clarity.q || []).push(arguments);
+  // Clarity queda suspendido: detener el SDK puede iniciar un último envío.
+  // Véase docs/clarity-consentimiento.md antes de volver a habilitar la etiqueta.
+  const clearClarityCookies = () => {
+    for (const name of ["_clck", "_clsk"]) {
+      const expired = name + "=; Max-Age=0; Path=/";
+      document.cookie = expired;
+      document.cookie = expired + "; Domain=nexarsistemas.com.ar";
+      if (hostname === "www.nexarsistemas.com.ar") {
+        document.cookie = expired + "; Domain=" + hostname;
+      }
+    }
   };
-
-  const applyClarityConsent = (value) => {
-    const analyticsGranted = value === "accepted";
-    window.clarity("consentv2", {
-      ad_Storage: "denied",
-      analytics_Storage: analyticsGranted ? "granted" : "denied"
-    });
-  };
-
-  const initialConsent = getStoredConsent();
-  applyClarityConsent(initialConsent === "accepted" ? "accepted" : "rejected");
-
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://www.clarity.ms/tag/" + CLARITY_PROJECT_ID;
-  const firstScript = document.getElementsByTagName("script")[0];
-  if (firstScript && firstScript.parentNode) {
-    firstScript.parentNode.insertBefore(script, firstScript);
-  } else {
-    document.head.appendChild(script);
-  }
 
   const ensureConsentStyles = () => {
     if (document.getElementById("nexar-cookie-consent-styles")) {
@@ -153,8 +150,11 @@
   };
 
   const setConsent = (value) => {
+    if (!isConsent(value)) {
+      return;
+    }
     storeConsent(value);
-    applyClarityConsent(value);
+    clearClarityCookies();
     closeBanner();
   };
 
@@ -172,8 +172,8 @@
     banner.innerHTML = `
       <h2 id="nexar-cookie-consent-title">Tu privacidad importa</h2>
       <p>
-        Usamos cookies de analítica de Microsoft Clarity para entender cómo se utiliza el sitio y mejorarlo.
-        Podés aceptar o rechazar estas cookies. <a href="/legal.html#cookies">Más información</a>.
+        La analítica de Microsoft Clarity está suspendida.
+        Podés guardar o cambiar tu preferencia de cookies. <a href="/legal.html#cookies">Más información</a>.
       </p>
       <div class="nexar-cookie-consent-actions">
         <button type="button" class="nexar-cookie-consent-reject" data-consent-choice="rejected">Rechazar</button>
@@ -222,11 +222,30 @@
     set: setConsent
   };
 
-  const initializeUi = () => {
-    bindPreferenceButtons();
-    if (!initialConsent) {
+  const syncConsent = () => {
+    clearClarityCookies();
+    if (getStoredConsent()) {
+      closeBanner();
+    } else {
       openPreferences();
     }
+  };
+
+  const initializeUi = () => {
+    bindPreferenceButtons();
+    syncConsent();
+    window.addEventListener("storage", (event) => {
+      if (event.storageArea === window.localStorage
+          && (event.key === CONSENT_STORAGE_KEY || event.key === null)) {
+        useSessionConsent = false;
+        syncConsent();
+      }
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        syncConsent();
+      }
+    });
   };
 
   if (document.readyState === "loading") {
