@@ -56,7 +56,15 @@ No implica que todos los elementos listados esten presentes en todos los product
 
 ## 10. Microsoft Clarity
 
-La integración de analítica del sitio público de Nexar Sistemas está suspendida. El sitio conserva el gestor de preferencias de cookies.
+- Proveedor: Microsoft Clarity.
+- Consumidor verificado: sitio publico de Nexar Sistemas.
+- Repositorio consumidor: `NexarSistemas/nexarsistemas.github.io`.
+- Hosts productivos: `nexarsistemas.com.ar` y `www.nexarsistemas.com.ar`.
+- Paginas instrumentadas: `index.html`, `soluciones.html`, `nexar-comercio.html`, `nexar-finanzas.html` y `legal.html`.
+- Uso: analitica de comportamiento del sitio web publico.
+- Recurso cargado en navegador: `https://www.clarity.ms/tag/`.
+- Finalidad: metricas de navegacion, mapas de calor y grabaciones de sesion.
+- Alcance: esta declaracion se limita al consumidor, hosts y paginas indicados; no implica que Microsoft Clarity se utilice en los demas productos o repositorios del ecosistema Nexar.
 
 ## 11. Otros por completar
 

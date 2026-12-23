@@ -1,18 +1,22 @@
 # Consentimiento de Microsoft Clarity
 
-La [issue #140](https://github.com/NexarSistemas/nexarsistemas.github.io/issues/140) registra la auditoría del 23/12/2026: sesiones recibidas, detección de bots activa, enmascarado Balanced y ausencia de reglas personalizadas visibles. El cambio a Strict sigue un flujo administrativo separado.
+La [issue #140](https://github.com/NexarSistemas/nexarsistemas.github.io/issues/140) registra sesiones recibidas antes de este cambio, con detección de bots activa y enmascarado Balanced. Strict sigue pendiente de confirmación administrativa.
 
-## Motivo de la suspensión
+## Carga y protección de datos
 
-En el código público del SDK, `consentv2` denegado puede llamar a `clarity.stop()` y programar un reinicio sin cookies. `upload.stop()` llama a `upload(true)`, que puede despachar el lote final mediante `sendBeacon` o XHR. Una recarga también puede activar el envío de salida. El código público describe ese mecanismo, sin identificar la versión exacta servida por la etiqueta del proyecto.
+El gestor solicita la etiqueta oficial tras aceptar. Puede volver a cargarla en una visita a otra página habilitada si la aceptación sigue vigente. La lista explícita incluye inicio, soluciones, productos, servicios y el catálogo Nexar Play. La página legal conserva el acceso a preferencias. Vendedores, sus accesos y portal, devoluciones de pagos y confirmación de novedades quedan fuera de la medición.
 
-- [Cambio de consentimiento en el SDK](https://github.com/microsoft/clarity/blob/90dcebe670924a1d845917a4aea191129c6f2302/packages/clarity-js/src/data/metadata.ts)
-- [Envío de salida en el SDK](https://github.com/microsoft/clarity/blob/90dcebe670924a1d845917a4aea191129c6f2302/packages/clarity-js/src/data/upload.ts)
+Las visitas con parámetros o fragmentos quedan fuera de la carga inicial. También se filtra el referente porque Clarity registra `document.referrer` por separado. Los formularios completos, sus estados y las confirmaciones tienen marcas de enmascarado, y los formularios de inicio declaran POST para evitar que sus campos terminen en la URL en un envío nativo. Las marcas del DOM complementan las exclusiones de URL y de páginas. La señal V2 mantiene el almacenamiento publicitario denegado.
 
-El gestor conserva la elección local y retira las cookies propias `_clck` y `_clsk` de la raíz del host actual y del dominio base. Las pestañas del mismo origen comparten la preferencia mediante `localStorage`. El dominio base y el host con `www` tienen almacenamientos independientes. Los documentos servidos por este cambio carecen de la etiqueta de Clarity. Las pestañas que ya tenían cargada una versión anterior mantienen ese código hasta volver a navegar. Los datos enviados y las solicitudes ya despachadas quedan fuera del alcance de la revocación.
+## Revocación y consulta pendiente
 
-## Condiciones para reactivar la medición
+El gestor guarda el rechazo antes de notificar al SDK mediante Consent API v2. Retira las cookies propias `_clck` y `_clsk` de la raíz del host actual y del dominio base. Las pestañas de un mismo origen sincronizan la decisión al recibir el evento de almacenamiento. Si la etiqueta llegó a solicitarse, se recarga el documento para que la siguiente carga arranque sin Clarity. Si falla la escritura de la decisión, la preferencia se conserva en memoria para ese documento y se omite la recarga para evitar recuperar una aceptación anterior. El dominio base y `www` tienen almacenamientos independientes.
 
-La aceptación se guarda como preferencia y la medición sigue pendiente. Antes de reactivar Clarity, hace falta un mecanismo verificable que descarte la cola y bloquee nuevas solicitudes, incluso las de salida y las de otras pestañas. Una alternativa es obtener del proveedor un mecanismo soportado para detener la captura sin enviar ni reiniciar. Otra es evaluar un control de transporte que pueda bloquear los envíos independientemente del SDK, también durante la revocación y en pestañas concurrentes.
+En el código público del SDK, denegar el almacenamiento de analítica puede detener la captura, enviar el lote final mediante beacon o XHR y programar un reinicio sin cookies. La salida de página también invoca la detención. El lote final puede ser un envío nuevo. Es distinto de solicitudes despachadas antes de revocar, que pueden seguir en curso. La señal y la recarga admiten estos límites y no establecen un corte absoluto de transmisiones ni borran datos ya enviados.
 
-La reactivación requiere una lista explícita de rutas públicas, una decisión afirmativa y la exclusión de rutas privadas y de confirmación. Debe contemplar URL, parámetros, fragmentos y datos de formularios. Las marcas de enmascarado cubren los formularios de inicio con sus mensajes de estado y los bloques de confirmación y retorno. El enmascarado del DOM por sí solo no cubre los datos incluidos en la URL.
+- [Consent API v2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2)
+- [Revocación en el código público del SDK](https://github.com/microsoft/clarity/blob/90dcebe670924a1d845917a4aea191129c6f2302/packages/clarity-js/src/data/metadata.ts#L192-L201)
+- [Detención y último lote](https://github.com/microsoft/clarity/blob/90dcebe670924a1d845917a4aea191129c6f2302/packages/clarity-js/src/data/upload.ts#L109-L120)
+- [Manejador de salida](https://github.com/microsoft/clarity/blob/90dcebe670924a1d845917a4aea191129c6f2302/packages/clarity-js/src/interaction/unload.ts#L10-L18)
+
+Queda pendiente que Microsoft confirme si la etiqueta alojada ofrece una revocación sin último lote ni reinicio. La política pública conserva el texto publicado y su compatibilidad con este comportamiento debe resolverse antes de fusionar o desplegar.

@@ -1,4 +1,10 @@
 (() => {
+  const CLARITY_PROJECT_ID = "ymxf7jer2e";
+  const MEASURED_PATHS = new Set([
+    "/", "/index.html", "/soluciones.html", "/nexar-comercio.html",
+    "/nexar-finanzas.html", "/nexar-fidelizacion.html", "/desarrollo-web.html",
+    "/seo.html", "/juegos/", "/juegos/index.html"
+  ]);
   const CONSENT_STORAGE_KEY = "nexar_cookie_consent";
   const hostname = String(window.location.hostname || "").toLowerCase();
   const pathname = String(window.location.pathname || "/");
@@ -36,8 +42,64 @@
     }
   };
 
-  // Clarity queda suspendido: detener el SDK puede iniciar un último envío.
-  // Véase docs/clarity-consentimiento.md antes de volver a habilitar la etiqueta.
+  let clarityScript = null;
+  let clarityAnalyticsConsent = null;
+
+  const canMeasure = () => {
+    if (!MEASURED_PATHS.has(pathname) || window.location.search || window.location.hash) {
+      return false;
+    }
+    if (!document.referrer) {
+      return true;
+    }
+    const referrer = new URL(document.referrer);
+    return !referrer.search && !referrer.hash && (referrer.pathname === "/"
+      || (referrer.origin === window.location.origin
+        && (MEASURED_PATHS.has(referrer.pathname) || referrer.pathname === "/legal.html")));
+  };
+
+  const queueClarity = (...args) => {
+    queueClarity.q.push(args);
+  };
+  queueClarity.q = [];
+
+  const sendClarityConsent = (analyticsStorage) => {
+    if (clarityAnalyticsConsent === analyticsStorage) {
+      return;
+    }
+    window.clarity("consentv2", {
+      ad_Storage: "denied",
+      analytics_Storage: analyticsStorage
+    });
+    clarityAnalyticsConsent = analyticsStorage;
+  };
+
+  const loadClarity = () => {
+    if (!canMeasure()) {
+      return;
+    }
+    if (clarityScript) {
+      sendClarityConsent("granted");
+      return;
+    }
+
+    window.clarity = queueClarity;
+    queueClarity.q.length = 0;
+    sendClarityConsent("granted");
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    script.src = "https://www.clarity.ms/tag/" + CLARITY_PROJECT_ID;
+    script.addEventListener("error", () => {
+      script.remove();
+      clarityScript = null;
+      clarityAnalyticsConsent = null;
+    }, { once: true });
+    clarityScript = script;
+    document.head.appendChild(script);
+  };
+
   const clearClarityCookies = () => {
     for (const name of ["_clck", "_clsk"]) {
       const expired = name + "=; Max-Age=0; Path=/";
@@ -45,6 +107,29 @@
       document.cookie = expired + "; Domain=nexarsistemas.com.ar";
       if (hostname === "www.nexarsistemas.com.ar") {
         document.cookie = expired + "; Domain=" + hostname;
+      }
+    }
+  };
+
+  const applyConsent = (value) => {
+    if (value === "accepted") {
+      loadClarity();
+      return;
+    }
+    try {
+      if (clarityScript) {
+        if (window.clarity === queueClarity && clarityAnalyticsConsent !== "denied") {
+          queueClarity.q.length = 0;
+        }
+        // El SDK puede enviar un último lote o reiniciar sin cookies.
+        sendClarityConsent("denied");
+      }
+    } finally {
+      clearClarityCookies();
+      if (clarityScript && !useSessionConsent) {
+        // El rechazo ya está guardado. El nuevo documento no carga la etiqueta.
+        // Esta recarga no cancela solicitudes ya iniciadas ni garantiza el corte.
+        window.location.reload();
       }
     }
   };
@@ -154,8 +239,8 @@
       return;
     }
     storeConsent(value);
-    clearClarityCookies();
     closeBanner();
+    applyConsent(value);
   };
 
   const ensureBanner = () => {
@@ -172,8 +257,8 @@
     banner.innerHTML = `
       <h2 id="nexar-cookie-consent-title">Tu privacidad importa</h2>
       <p>
-        La analítica de Microsoft Clarity está suspendida.
-        Podés guardar o cambiar tu preferencia de cookies. <a href="/legal.html#cookies">Más información</a>.
+        Usamos Microsoft Clarity para medir el uso de las páginas públicas habilitadas si aceptás las cookies de analítica.
+        Podés aceptar, rechazar o cambiar tu elección. <a href="/legal.html#cookies">Más información</a>.
       </p>
       <div class="nexar-cookie-consent-actions">
         <button type="button" class="nexar-cookie-consent-reject" data-consent-choice="rejected">Rechazar</button>
@@ -223,8 +308,9 @@
   };
 
   const syncConsent = () => {
-    clearClarityCookies();
-    if (getStoredConsent()) {
+    const consent = getStoredConsent();
+    applyConsent(consent);
+    if (consent) {
       closeBanner();
     } else {
       openPreferences();

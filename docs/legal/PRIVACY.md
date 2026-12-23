@@ -47,17 +47,25 @@ Esta politica se aplica especialmente a datos tratados en procesos relacionados 
 
 ### Analitica del sitio publico
 
-La analítica con Microsoft Clarity está suspendida en el sitio público de Nexar Sistemas.
+El sitio publico de Nexar Sistemas instrumentado en `NexarSistemas/nexarsistemas.github.io` utiliza Microsoft Clarity en `nexarsistemas.com.ar` y `www.nexarsistemas.com.ar`.
 
-### Cookies y consentimiento para analítica
+En las paginas donde la herramienta se encuentra habilitada, Clarity puede tratar datos tecnicos, de navegacion o de interaccion con el sitio para analitica de uso y comportamiento, metricas de navegacion, mapas de calor y grabaciones de sesion. Esta declaracion no afirma que Nexar Sistemas reciba o almacene categorias especificas de datos personales que no hayan sido verificadas.
 
-El sitio permite guardar o cambiar la preferencia de cookies. Durante la suspensión no carga Clarity ni habilita cookies de analítica o publicidad.
+### Cookies y consentimiento para analitica
+
+Nexar Sistemas utiliza un mecanismo propio de consentimiento para las cookies de analitica asociadas a Microsoft Clarity.
+
+Antes de que exista una aceptacion expresa, el sitio comunica a Clarity un estado de consentimiento denegado para almacenamiento de analitica y publicidad. El almacenamiento publicitario permanece deshabilitado incluso cuando el visitante acepta las cookies de analitica, ya que el sitio no utiliza Microsoft Ads para esta finalidad.
+
+Si el visitante acepta las cookies de analitica, el sitio comunica a Clarity que el almacenamiento de analitica fue autorizado. Si las rechaza, Clarity recibe una señal de consentimiento denegado y funciona en modo sin cookies para esa finalidad.
 
 La preferencia `accepted` o `rejected` se conserva localmente en el navegador mediante `localStorage`, bajo la clave `nexar_cookie_consent`, con el unico objetivo de recordar la eleccion del visitante entre navegaciones. El usuario puede modificar su decision desde la pagina publica de privacidad y terminos.
 
 ## 4. Servicios de terceros
 
 Para operar productos o procesos del ecosistema Nexar, pueden intervenir servicios de terceros tales como Supabase, Mercado Pago, Netlify, GitHub, proveedores de correo electronico, APIs externas, hosting, bases de datos, plataformas cloud, herramientas de soporte, servicios de mensajeria u otros proveedores presentes o futuros.
+
+En el alcance limitado del sitio publico instrumentado indicado en la seccion anterior, Microsoft Clarity interviene como proveedor de analitica de uso y comportamiento. El tratamiento realizado mediante este servicio tambien se encuentra sujeto a las condiciones y politicas de Microsoft Clarity.
 
 Nexar Sistemas puede compartir o permitir el tratamiento de datos con dichos terceros cuando ello resulte necesario para:
 
