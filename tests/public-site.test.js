@@ -1,3 +1,4 @@
+const { execFileSync } = require("node:child_process");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -139,7 +140,7 @@ test("la página 404 es una superficie de error sin redirecciones automáticas",
   assert.match(errorPage, /href="\/">Volver al inicio<\/a>/);
   assert.match(errorPage, /href="\/#contacto">Contactar a Nexar/);
   assert.match(errorPage, /© 2026 Nexar Sistemas\. Todos los derechos reservados\./);
-  assert.match(errorPage, /<details class="mobile-nav">[\s\S]*?href="\/#productos">Productos[\s\S]*?href="\/#servicios-web">Servicios web[\s\S]*?href="\/#planes">Planes[\s\S]*?href="\/#contacto">Contacto[\s\S]*?href="\/vendedores\/login\.html">Acceso vendedores/);
+  assert.match(errorPage, /<details class="mobile-nav">[\s\S]*?href="\/#productos">Productos[\s\S]*?href="\/#servicios-web">Servicios web[\s\S]*?href="\/#planes">Planes[\s\S]*?href="\/#contacto">Contacto/);
   assert.doesNotMatch(errorPage, /(?:href|src)="\.\/(?:assets|css|index\.html|vendedores\/|nexar-)/);
   assert.doesNotMatch(errorPage, /<meta[^>]+http-equiv=["']refresh/i);
   assert.deepEqual(errorPage.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi), [
@@ -170,16 +171,7 @@ test("las páginas comerciales comparten footer y accesos flotantes oficiales", 
     assert.match(html, new RegExp(`href="${rootPath}nexar-finanzas\\.html"[^>]*>Nexar Finanzas<\\/a>`), page);
     assert.match(html, new RegExp(`href="${rootPath}soluciones\\.html"[^>]*>Soluciones<\\/a>`), page);
     assert.match(html, new RegExp(`href="${rootPath}index\\.html#casos"|href="#casos"`), page);
-    if (page !== "vendedores/index.html") {
-      assert.match(html, new RegExp(`href="${rootPath}vendedores/index\\.html"[^>]*>Vendedores<\\/a>`), page);
-    } else {
-      assert.doesNotMatch(html, /href="\.\/"[^>]*>Vendedores<\/a>/, page);
-    }
-    if (page === "index.html") {
-      assert.match(html, /<footer[\s\S]*?href="\.\/juegos\/" id="nexar-play">Nexar Play<\/a>/);
-    } else {
-      assert.match(html, new RegExp(`href="${rootPath}index\\.html#nexar-play"|href="#nexar-play"`), page);
-    }
+
   }
 
   assert.doesNotMatch(read("404.html"), /class="social-actions-float"/);
@@ -194,32 +186,71 @@ function footerCommercialModel(html) {
   return columns.map((column) => ({
     title: column[1].match(/<strong>([^<]+)<\/strong>/)?.[1] || "",
     links: [...column[1].matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((link) => ({
-      href: link[1] === "./juegos/" ? "./index.html#nexar-play" : link[1].startsWith("#") ? `./index.html${link[1]}` : link[1],
+      href: link[1],
       label: link[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
     }))
   }));
 }
 
-test("las nuevas landings mantienen el contrato del footer comercial de la home", () => {
-  const homeFooter = footerCommercialModel(read("index.html"));
-  assert.equal(homeFooter.length, 5);
-  // Las otras landings conservan su enlace existente a Productos.
-  const landingFooter = structuredClone(homeFooter);
-  landingFooter.find((column) => column.title === "Productos")
-    .links.find((link) => link.label === "Nexar Fidelización").href = "./index.html#productos";
+const corporatePages = [
+  "index.html", "soluciones.html", "desarrollo-web.html", "seo.html",
+  "nexar-comercio.html", "nexar-finanzas.html", "nexar-fidelizacion.html", "juegos/index.html"
+];
 
-  for (const page of ["nexar-fidelizacion.html", "desarrollo-web.html"]) {
+function links(html) {
+  return [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+}
+
+function destination(href, page) {
+  const url = new URL(href, `https://nexarsistemas.com.ar/${page}`);
+  return url.host === "nexarsistemas.com.ar" ? url.pathname + url.hash : href;
+}
+
+test("las páginas corporativas comparten menú y footer estáticos", () => {
+  execFileSync(process.execPath, ["scripts/sync-corporate-navigation.cjs", "--check"], { cwd: root });
+  const expectedMenu = [
+    "/index.html", "/nexar-comercio.html", "/nexar-finanzas.html", "/nexar-fidelizacion.html",
+    "/soluciones.html", "/desarrollo-web.html", "/seo.html", "/index.html#casos", "/index.html#fundador"
+  ];
+  const allPages = [...publicPages, "nexar-kit.html", "legal.html", "privacy.html", "terms.html",
+    "privacidad-nexar-fidelizacion.html", "eliminacion-cuenta-nexar-fidelizacion.html"];
+
+  for (const page of allPages.filter((item) => !item.startsWith("vendedores/"))) {
+    assert.ok(links(read(page)).every((href) => !/\/vendedores(?:\/|$)/.test(destination(href, page))), page);
+  }
+
+  for (const page of corporatePages) {
     const html = read(page);
-    assert.match(html, /<footer class="site-footer">/);
-    assert.match(html, /<div class="container footer-grid">/);
-    assert.match(html, /<img class="brand-logo" src="\.\/assets\/marca\/02-logo-horizontal-nexar-v1\.2\.svg" alt="Nexar Sistemas" width="2313" height="514" loading="lazy" decoding="async">/);
-    assert.match(html, /<div class="container footer-bottom">© 2026 Nexar Sistemas\. Todos los derechos reservados\.<\/div>/);
-    const expectedFooter = structuredClone(landingFooter);
-    if (page === "nexar-fidelizacion.html") {
-      const solutions = expectedFooter.find((column) => column.title === "Soluciones");
-      solutions.links = solutions.links.filter((link) => link.href !== "./seo.html");
+    const header = html.match(/<header class="site-header corporate-header">[\s\S]*?<\/header>/)[0];
+    const menus = [...header.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)];
+    assert.equal(menus.length, 2, page);
+    const contact = html.includes('id="contacto"') ? `/${page}#contacto` : "/index.html#contacto";
+    assert.equal(destination(links(header.match(/<a[^>]*class="button button-small">Contacto<\/a>/)[0])[0], page), contact);
+    for (const [, menu] of menus) {
+      assert.deepEqual(links(menu).map((href) => destination(href, page)), expectedMenu, page);
+      assert.deepEqual([...menu.matchAll(/<details class="services-nav">\s*<summary>([^<]+)/g)]
+        .map((match) => match[1]), ["Productos", "Servicios"], page);
+      const currentLinks = [...menu.matchAll(/<a href="([^"]+)" aria-current="page">/g)]
+        .map((match) => destination(match[1], page));
+      assert.deepEqual(currentLinks, page === "juegos/index.html" ? [] : [`/${page}`], page);
     }
-    assert.deepEqual(footerCommercialModel(html), expectedFooter, page);
+
+    const footer = footerCommercialModel(html);
+    assert.deepEqual(footer.map(({ title }) => title), ["", "Productos", "Soluciones y servicios", "Legal", "Contacto"]);
+    assert.deepEqual(footer.flatMap(({ links }) => links.map(({ href }) => destination(href, page))), [
+      "/index.html", "/index.html", "/index.html#casos", "/index.html#fundador", "/juegos/",
+      ...expectedMenu.slice(1, 7), "/privacy.html", "/terms.html", "/legal.html#cookies", contact,
+      "mailto:ventas@nexarsistemas.com.ar", "mailto:soporte@nexarsistemas.com.ar",
+      "tel:+5492646616948", "https://wa.me/5492646616948"
+    ], page);
+    const context = html.match(/<nav class="container page-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+    for (const href of [...links(header), ...links(context), ...footer.flatMap((column) => column.links.map((link) => link.href))]) {
+      const target = destination(href, page);
+      if (!target.startsWith("/")) continue;
+      const [pathname, fragment] = target.slice(1).split("#");
+      const targetHtml = read(pathname.endsWith("/") ? `${pathname}index.html` : pathname);
+      if (fragment) assert.ok(targetHtml.includes(`id="${fragment}"`), `${page} -> ${href}`);
+    }
   }
 });
 
@@ -758,9 +789,7 @@ test("la home mantiene los accesos y formularios comerciales nuevos", () => {
   const sql = read("docs/supabase_home_vendedores_novedades.sql");
 
   assert.match(html, />WhatsApp: \+5492646616948<\/a>/);
-  assert.match(html, /href="\.\/vendedores\/index\.html">Vendedores/);
   assert.doesNotMatch(html, /id="vendedores"|id="sellerApplicationForm"/);
-  assert.match(vendorLanding, /<title>Vendedores \| Nexar Sistemas<\/title>/);
   assert.match(vendorLanding, /<a class="skip-link" href="#contenido">Saltar al contenido<\/a>/);
   assert.match(vendorLanding, /<main id="contenido">/);
   assert.doesNotMatch(vendorLanding, /http-equiv="refresh"|noindex,nofollow/);
@@ -774,7 +803,6 @@ test("la home mantiene los accesos y formularios comerciales nuevos", () => {
   assert.match(vendorLanding, /name="mensaje"/);
   assert.match(vendorLanding, /src="\.\.\/assets\/js\/home-forms\.js"/);
   assert.doesNotMatch(html, /href="\.\/vendedores\/login\.html">Acceso vendedores/);
-  assert.match(html, /href="\.\/vendedores\/index\.html">Vendedores/);
   assert.match(html, /id="newsletterForm"/);
   assert.match(html, /id="newsletter-consent"/);
   assert.match(html, /Podés darte de baja cuando quieras\./);
@@ -829,43 +857,9 @@ test("la home separa productos propios de soluciones Nexar Sistemas", () => {
   assert.doesNotMatch(solutionsSection, /Nexar Hosting/);
 });
 
-test("la navegación principal prioriza el recorrido comercial", () => {
+test("la home preserva los destinos del recorrido comercial", () => {
   const html = read("index.html");
-  const desktopNav = html.match(/<nav class="header-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || "";
-  const mobileNav = html.match(/<nav class="mobile-nav-links"[^>]*>([\s\S]*?)<\/nav>/)?.[1] || "";
-  const primaryNavigation = [
-    { label: "Productos", href: "#productos" },
-    { label: "Soluciones", href: "./soluciones.html" },
-    { label: "Desarrollo web", href: "./desarrollo-web.html" },
-    { label: "Posicionamiento SEO", href: "./seo.html" },
-    { label: "Casos", href: "#casos" },
-    { label: "Sobre Nexar", href: "#fundador" },
-    { label: "Contacto", href: "#contacto" }
-  ];
-
-  for (const nav of [desktopNav, mobileNav]) {
-    assert.match(nav, /<details class="services-nav">\s*<summary>Servicios<\/summary>\s*<div class="services-nav-links">\s*<a href="\.\/desarrollo-web\.html">Desarrollo web<\/a>\s*<a href="\.\/seo\.html">Posicionamiento SEO<\/a>\s*<\/div>\s*<\/details>/);
-    const links = [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)]
-      .map((match) => ({
-        label: match[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(),
-        href: match[1]
-      }))
-      .filter(({ label }) => primaryNavigation.some((item) => item.label === label));
-
-    assert.deepEqual(links, primaryNavigation);
-    assert.doesNotMatch(nav, /href="#planes">Planes<\/a>/);
-  }
-  const allLinks = (nav) => [...nav.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-    .map((match) => ({ label: match[2].trim(), href: match[1] }));
-  assert.deepEqual(allLinks(desktopNav), primaryNavigation);
-  assert.deepEqual(allLinks(mobileNav), [...primaryNavigation,
-    { label: "Preguntas", href: "#preguntas" },
-    { label: "Nexar Play", href: "./juegos/" },
-    { label: "Vendedores", href: "./vendedores/index.html" }
-  ]);
-
   assert.match(html, /<section class="section founder-section" id="fundador"/);
-  assert.match(html, /<a href="\.\/juegos\/">Nexar Play<\/a>/);
   const products = html.match(/<section class="section" id="productos">([\s\S]*?)<\/section>/)?.[1] || "";
   assert.equal((products.match(/class="product-card(?: finance-card)?"/g) || []).length, 3);
   for (const product of ["comercio", "finanzas", "fidelizacion"]) {
@@ -884,9 +878,6 @@ test("la navegación principal prioriza el recorrido comercial", () => {
     for (const plan of ["Básica", "Pro", "Full"]) assert.ok(landing.includes(plan));
   }
   assert.match(html, /href="\.\/juegos\/" id="nexar-play">Nexar Play<\/a>/);
-  assert.match(html, /<a class="header-vendor-link" href="\.\/vendedores\/index\.html">Vendedores<\/a>/);
-  assert.match(html, /<nav class="mobile-nav-links"[\s\S]*?href="\.\/vendedores\/index\.html">Vendedores<\/a>/);
-  assert.match(html, /<footer class="site-footer">[\s\S]*?href="\.\/vendedores\/index\.html">Vendedores<\/a>/);
   assert.match(html, /<section class="section section-soft" id="casos">/);
   const tecmaCase = html.match(/<article class="case-card" data-case="tecma">([\s\S]*?)<\/article>/)?.[1] || "";
   const ineditaCase = html.match(/<article class="case-card" data-case="inedita">([\s\S]*?)<\/article>/)?.[1] || "";
@@ -1012,7 +1003,7 @@ test("Nexar Play centraliza los juegos publicados y el contacto de personalizaci
   const games = read("juegos/index.html");
   const portalIndex = read("vendedores/index.html");
 
-  assert.match(home, /href="\.\/juegos\/">Nexar Play/);
+  assert.match(home, /href="\.\/juegos\/" id="nexar-play">Nexar Play/);
   assert.match(games, /<link rel="canonical" href="https:\/\/nexarsistemas\.com\.ar\/juegos\/">/);
 
   for (const [name, url] of [
@@ -1037,7 +1028,6 @@ test("Nexar Play centraliza los juegos publicados y el contacto de personalizaci
   assert.equal(fs.existsSync(path.join(root, "sudoku")), false);
   assert.equal(fs.existsSync(path.join(root, "nexar-crucigrama")), false);
   assert.doesNotMatch(portalIndex, /http-equiv="refresh"|noindex,nofollow/);
-  assert.match(portalIndex, /<title>Vendedores \| Nexar Sistemas<\/title>/);
   assert.match(portalIndex, /href="\.\/login\.html">Ingresar al portal/);
   assert.match(portalIndex, /id="sellerApplicationForm"/);
 });

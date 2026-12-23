@@ -30,7 +30,7 @@ test("Inicio conserva el ancla histórica y enlaza directamente a precios", () =
   assert.match(home, /<article class="product-card" id="servicios-web">[\s\S]*?Desarrollo web[\s\S]*?href="\.\/desarrollo-web\.html#precios"/);
   assert.doesNotMatch(home, /web-service-package|web-maintenance|Presencia Web|Desde \$250\.000/);
   assert.equal((web.match(/id="precios"/g) || []).length, 1);
-  assert.equal((web.match(/href="#precios">Precios<\/a>/g) || []).length, 2);
+  assert.match(web, /<nav class="container page-nav"[^>]*>[\s\S]*?<a href="#precios">Precios<\/a>[\s\S]*?<\/nav>/);
   assert.equal((web.match(/class="web-service-package-grid"/g) || []).length, 1);
   assert.equal((web.match(/class="web-maintenance-grid"/g) || []).length, 1);
   assert.match(web, /Todos los valores son desde\. El precio final depende del alcance, las funcionalidades, las integraciones y los servicios externos\. Los sistemas web a medida se presupuestan individualmente\./);

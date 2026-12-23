@@ -20,15 +20,22 @@
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
-<header class="site-header">
+<header class="site-header corporate-header">
     <div class="container header-inner">
         <a class="brand" href="./index.html" aria-label="Nexar Sistemas, inicio">
             <img class="brand-logo" src="./assets/marca/02-logo-horizontal-nexar-v1.2.svg" alt="Nexar Sistemas">
         </a>
-        <nav class="header-nav" aria-label="Navegación de soluciones">
+        <nav class="header-nav" aria-label="Navegación principal">
             <a href="./index.html">Inicio</a>
-            <a href="#problemas">Situaciones</a>
-            <a href="#lineas">Soluciones</a>
+            <details class="services-nav">
+                <summary>Productos</summary>
+                <div class="services-nav-links">
+                    <a href="./nexar-comercio.html">Nexar Comercio</a>
+                    <a href="./nexar-finanzas.html">Nexar Finanzas</a>
+                    <a href="./nexar-fidelizacion.html">Nexar Fidelización</a>
+                </div>
+            </details>
+            <a href="./soluciones.html" aria-current="page">Soluciones</a>
             <details class="services-nav">
                 <summary>Servicios</summary>
                 <div class="services-nav-links">
@@ -36,17 +43,24 @@
                     <a href="./seo.html">Posicionamiento SEO</a>
                 </div>
             </details>
-            <a href="#como-trabajamos">Cómo trabajamos</a>
-            <a href="#contacto">Contacto</a>
+            <a href="./index.html#casos">Casos</a>
+            <a href="./index.html#fundador">Sobre Nexar</a>
         </nav>
         <div class="header-actions">
-            <a class="button button-small" href="#contacto">Contanos tu necesidad</a>
+            <a href="#contacto" class="button button-small">Contacto</a>
             <details class="mobile-nav">
                 <summary>Menú</summary>
-                <nav class="mobile-nav-links" aria-label="Navegación móvil">
-                    <a href="./index.html">Nexar Sistemas</a>
-                    <a href="#problemas">Situaciones</a>
-                    <a href="#lineas">Soluciones</a>
+                <nav class="mobile-nav-links" aria-label="Navegación principal">
+                    <a href="./index.html">Inicio</a>
+                    <details class="services-nav">
+                        <summary>Productos</summary>
+                        <div class="services-nav-links">
+                            <a href="./nexar-comercio.html">Nexar Comercio</a>
+                            <a href="./nexar-finanzas.html">Nexar Finanzas</a>
+                            <a href="./nexar-fidelizacion.html">Nexar Fidelización</a>
+                        </div>
+                    </details>
+                    <a href="./soluciones.html" aria-current="page">Soluciones</a>
                     <details class="services-nav">
                         <summary>Servicios</summary>
                         <div class="services-nav-links">
@@ -54,13 +68,14 @@
                             <a href="./seo.html">Posicionamiento SEO</a>
                         </div>
                     </details>
-                    <a href="#como-trabajamos">Cómo trabajamos</a>
-                    <a href="#contacto">Contacto</a>
+                    <a href="./index.html#casos">Casos</a>
+                    <a href="./index.html#fundador">Sobre Nexar</a>
                 </nav>
             </details>
         </div>
     </div>
 </header>
+<script defer src="./assets/js/corporate-navigation.js"></script>
 
 <div class="social-actions-float" aria-label="Redes sociales">
     <a class="social-action social-action-whatsapp" href="https://wa.me/5492646616948?text=Hola%20%F0%9F%91%8B%20Vi%20la%20web%20de%20Nexar%20Sistemas%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n." target="_blank" rel="noopener noreferrer" aria-label="Hablar por WhatsApp con Nexar Sistemas">
@@ -99,6 +114,11 @@
             </aside>
         </div>
     </section>
+    <nav class="container page-nav" aria-label="En esta página">
+        <a href="#problemas">Situaciones</a>
+        <a href="#lineas">Soluciones</a>
+        <a href="#como-trabajamos">Cómo trabajamos</a>
+    </nav>
 
     <section class="section" id="problemas">
         <div class="container">
@@ -183,11 +203,39 @@
 
 <footer class="site-footer">
     <div class="container footer-grid">
-        <div class="footer-column"><a class="brand brand-footer" href="./index.html"><img class="brand-logo" src="./assets/marca/02-logo-horizontal-nexar-v1.2.svg" alt="Nexar Sistemas"></a><a href="./index.html">Inicio</a></div>
-        <div class="footer-column"><strong>Productos</strong><a href="./nexar-comercio.html">Nexar Comercio</a><a href="./nexar-finanzas.html">Nexar Finanzas</a></div>
-        <div class="footer-column"><strong>Soluciones</strong><a href="./soluciones.html" aria-current="page">Soluciones</a><a href="./index.html#servicios-web">Diseño web</a><a href="./seo.html">SEO</a><a href="./index.html#casos">Casos</a></div>
-        <div class="footer-column"><strong>Enlaces</strong><a href="./vendedores/index.html">Vendedores</a><a href="./index.html#nexar-play">Nexar Play</a><a href="#contacto">Contacto</a></div>
-        <div class="footer-column"><strong>Contacto</strong><a href="mailto:ventas@nexarsistemas.com.ar">ventas@nexarsistemas.com.ar</a><a href="mailto:soporte@nexarsistemas.com.ar">soporte@nexarsistemas.com.ar</a><a href="tel:+5492646616948">+5492646616948</a></div>
+        <div class="footer-column">
+            <a class="brand brand-footer" href="./index.html"><img class="brand-logo" src="./assets/marca/02-logo-horizontal-nexar-v1.2.svg" alt="Nexar Sistemas"></a>
+            <a href="./index.html">Inicio</a>
+            <a href="./index.html#casos">Casos</a>
+            <a href="./index.html#fundador">Sobre Nexar</a>
+            <a href="./juegos/">Nexar Play</a>
+        </div>
+        <div class="footer-column">
+            <strong>Productos</strong>
+            <a href="./nexar-comercio.html">Nexar Comercio</a>
+            <a href="./nexar-finanzas.html">Nexar Finanzas</a>
+            <a href="./nexar-fidelizacion.html">Nexar Fidelización</a>
+        </div>
+        <div class="footer-column">
+            <strong>Soluciones y servicios</strong>
+            <a href="./soluciones.html" aria-current="page">Soluciones</a>
+            <a href="./desarrollo-web.html">Desarrollo web</a>
+            <a href="./seo.html">Posicionamiento SEO</a>
+        </div>
+        <div class="footer-column">
+            <strong>Legal</strong>
+            <a href="./privacy.html">Privacidad</a>
+            <a href="./terms.html">Términos</a>
+            <a href="./legal.html#cookies">Cookies</a>
+        </div>
+        <div class="footer-column">
+            <strong>Contacto</strong>
+            <a href="#contacto">Contacto</a>
+            <a href="mailto:ventas@nexarsistemas.com.ar">Ventas</a>
+            <a href="mailto:soporte@nexarsistemas.com.ar">Soporte</a>
+            <a href="tel:+5492646616948">+5492646616948</a>
+            <a href="https://wa.me/5492646616948">WhatsApp</a>
+        </div>
     </div>
     <div class="container footer-bottom">© 2026 Nexar Sistemas. Todos los derechos reservados.</div>
 </footer>
