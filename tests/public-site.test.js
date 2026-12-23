@@ -140,7 +140,7 @@ test("la página 404 es una superficie de error sin redirecciones automáticas",
   assert.match(errorPage, /href="\/">Volver al inicio<\/a>/);
   assert.match(errorPage, /href="\/#contacto">Contactar a Nexar/);
   assert.match(errorPage, /© 2026 Nexar Sistemas\. Todos los derechos reservados\./);
-  assert.match(errorPage, /<details class="mobile-nav">[\s\S]*?href="\/#productos">Productos[\s\S]*?href="\/#servicios-web">Servicios web[\s\S]*?href="\/#planes">Planes[\s\S]*?href="\/#contacto">Contacto/);
+  assert.match(errorPage, /<details class="mobile-nav">[\s\S]*?href="\/#productos">Productos[\s\S]*?href="\/soluciones\.html">Soluciones[\s\S]*?href="\/#contacto">Contacto/);
   assert.doesNotMatch(errorPage, /(?:href|src)="\.\/(?:assets|css|index\.html|vendedores\/|nexar-)/);
   assert.doesNotMatch(errorPage, /<meta[^>]+http-equiv=["']refresh/i);
   assert.deepEqual(errorPage.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi), [
@@ -166,7 +166,7 @@ test("las páginas comerciales comparten footer y accesos flotantes oficiales", 
     assert.equal((html.match(/class="social-actions-float"/g) || []).length, 1, page);
     assert.match(html, /class="social-action social-action-whatsapp" href="https:\/\/wa\.me\/5492646616948\?text=Hola%20/);
     assert.match(html, /class="social-action social-action-instagram" href="https:\/\/www\.instagram\.com\/nexarsistemas\//);
-    assert.match(html, new RegExp(`href="${rootPath}index\\.html"[^>]*>Inicio<\\/a>`), page);
+    assert.match(html, page === "vendedores/index.html" ? /href="\/">Inicio<\/a>/ : new RegExp(`href="${rootPath}index\\.html"[^>]*>Inicio<\\/a>`), page);
     assert.match(html, new RegExp(`href="${rootPath}nexar-comercio\\.html"[^>]*>Nexar Comercio<\\/a>`), page);
     assert.match(html, new RegExp(`href="${rootPath}nexar-finanzas\\.html"[^>]*>Nexar Finanzas<\\/a>`), page);
     assert.match(html, new RegExp(`href="${rootPath}soluciones\\.html"[^>]*>Soluciones<\\/a>`), page);
