@@ -109,8 +109,8 @@ a {
 }
 
 .brand-logo {
-    width: auto;
-    height: 42px;
+    width: 150px;
+    height: auto;
     display: block;
     object-fit: contain;
 }
@@ -474,12 +474,7 @@ a {
 .mini-logo {
     width: 32px;
     height: 32px;
-    display: grid;
-    place-items: center;
-    border-radius: 9px;
-    color: var(--white);
-    background: var(--green);
-    font-weight: 800;
+    object-fit: contain;
 }
 
 .mini-sidebar span {
@@ -1895,7 +1890,7 @@ a {
     }
 
     .brand-logo {
-        height: 37px;
+        width: 125px;
     }
 
     .header-actions > .button {

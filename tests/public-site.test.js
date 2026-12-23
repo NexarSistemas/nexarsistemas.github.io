@@ -109,7 +109,7 @@ test("las páginas legacy redirigen a Nexar Comercio sin indexarse", () => {
 
 test("los logos oficiales usan rutas existentes y mayúsculas exactas", () => {
   const expectedLogos = {
-    "Nexar Sistemas": "assets/nexar_sistemas.png",
+    "Nexar Sistemas": "assets/marca/02-logo-horizontal-nexar-v1.2.svg",
     "Nexar Comercio": "assets/nexar-tienda.png",
     "Nexar Finanzas": "assets/nexar-finanzas.png"
   };
@@ -135,7 +135,7 @@ test("la página 404 es una superficie de error sin redirecciones automáticas",
   const errorPage = read("404.html");
 
   assert.match(errorPage, /<title>Página no encontrada \| Nexar Sistemas<\/title>/);
-  assert.match(errorPage, /src="\/assets\/nexar_sistemas\.png" alt="Nexar Sistemas"/);
+  assert.match(errorPage, /src="\/assets\/marca\/02-logo-horizontal-nexar-v1\.2\.svg" alt="Nexar Sistemas"/);
   assert.match(errorPage, /href="\/">Volver al inicio<\/a>/);
   assert.match(errorPage, /href="\/#contacto">Contactar a Nexar/);
   assert.match(errorPage, /© 2026 Nexar Sistemas\. Todos los derechos reservados\./);
@@ -212,7 +212,7 @@ test("las nuevas landings mantienen el contrato del footer comercial de la home"
     const html = read(page);
     assert.match(html, /<footer class="site-footer">/);
     assert.match(html, /<div class="container footer-grid">/);
-    assert.match(html, /<img class="brand-logo" src="\.\/assets\/nexar_sistemas\.png" alt="Nexar Sistemas" width="610" height="190" loading="lazy" decoding="async">/);
+    assert.match(html, /<img class="brand-logo" src="\.\/assets\/marca\/02-logo-horizontal-nexar-v1\.2\.svg" alt="Nexar Sistemas" width="2313" height="514" loading="lazy" decoding="async">/);
     assert.match(html, /<div class="container footer-bottom">© 2026 Nexar Sistemas\. Todos los derechos reservados\.<\/div>/);
     const expectedFooter = structuredClone(landingFooter);
     if (page === "nexar-fidelizacion.html") {

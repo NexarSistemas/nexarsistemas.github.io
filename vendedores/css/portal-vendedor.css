@@ -326,7 +326,7 @@
 }
 
 .commercial-sheet-logo {
-    width: 132px;
+    width: 42px;
     height: auto;
 }
 
@@ -506,8 +506,7 @@
     }
 
     body.portal-page.is-printing-sheet .commercial-sheet-logo {
-        width: 105px;
-        max-width: 105px;
+        width: 36px;
     }
 
     body.portal-page.is-printing-sheet .portal-material-list {
