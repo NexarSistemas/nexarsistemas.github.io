@@ -23,16 +23,13 @@ test("el frontend del portal usa Auth y consultas RLS con campos permitidos", ()
 });
 
 test("el frontend del portal no llama autenticación, sesión ni RPC legacy", () => {
-  const script = read("vendedores/js/portal-vendedor.js");
-  for (const forbidden of [
-    "session_token", "portal-login-vendedor", "portal_dashboard_vendedor", "password_hash", "password_change_required", "ultimo_login",
-    "service_role", "PORTAL_VENDOR_RPC_SECRET"
-  ]) {
-    assert.equal(script.includes(forbidden), false, forbidden);
+  const vendorRoot = path.join(root, "vendedores");
+  for (const file of fs.readdirSync(vendorRoot, { recursive: true }).filter((name) => /\.(?:html|js)$/.test(name))) {
+    const content = read(path.join("vendedores", file));
+    assert.doesNotMatch(content, /portal-host\.js|\.netlify\/functions|session_token|portal_dashboard_vendedor|password_hash|password_change_required|ultimo_login|service_role|PORTAL_VENDOR_RPC_SECRET/, file);
+    // Los IDs de formularios HTML terminan en -form o -submit.
+    assert.doesNotMatch(content, /(["'\x60])portal-(?:login-vendedor|update-profile|change-password|password-recovery)\1/, file);
   }
-  assert.doesNotMatch(script, /getFunctionEndpoint\("portal-(update-profile|change-password|password-recovery)"\)/);
-  assert.doesNotMatch(script, /\bcurrentPassword\s*:|\bcurrent_password\s*:/);
-  assert.doesNotMatch(script, /getFunctionEndpoint\(["']portal-(?:login-vendedor|change-password)["']\)/);
 });
 
 function makeElement(id, value = "") {
@@ -51,7 +48,91 @@ function makeElement(id, value = "") {
   };
 }
 
-async function runPasswordChange({ search, authEvent, currentPassword, verifyError = null, updateError = null }) {
+async function loadPortal({ page, client, elements, search = "", pathname = "/vendedores/login.html" }) {
+  const document = {
+    body: { dataset: { portalPage: page }, classList: { add() {}, remove() {} } },
+    getElementById(id) { return elements.get(id) || null; },
+    addEventListener(type, listener) { if (type === "DOMContentLoaded") this.ready = listener; },
+    querySelectorAll() { return []; },
+  };
+  const window = {
+    NEXAR_SUPABASE_CONFIG: { url: "https://example.supabase.co", anonKey: "anon-key" },
+    supabase: { createClient() { return client; } },
+    location: { search, href: "", origin: "https://example.com", pathname },
+    addEventListener() {},
+    setTimeout() {},
+  };
+  vm.runInNewContext(read("vendedores/js/portal-vendedor.js"), { window, document, history: { replaceState() {} } });
+  document.ready();
+  await new Promise((resolve) => setImmediate(resolve));
+  return window.location;
+}
+
+const submit = (element) => element.listeners.submit({ preventDefault() {} });
+
+for (const scenario of [
+  { name: "credenciales válidas", profile: { activo: true, rol: "vendedor", vendedor_id: "seller" }, redirect: "./dashboard.html" },
+  { name: "credenciales inválidas", credentialsRejected: true, message: /Verificá tus datos/ },
+  { name: "usuario autenticado sin perfil", profile: null, message: /todavía no está habilitado/ },
+  { name: "perfil de otro rol", profile: { activo: true, rol: "admin", vendedor_id: "seller" }, message: /todavía no está habilitado/ },
+]) {
+  test(`el login distingue ${scenario.name}`, async () => {
+    const elements = new Map([
+      ["email", makeElement("email", " VENTAS@example.com ")],
+      ["password", makeElement("password", "test-password")],
+      ...["portal-status", "portal-login-form", "portal-login-submit"].map((id) => [id, makeElement(id)]),
+    ]);
+    let session = null;
+    const signOutScopes = [];
+    const client = {
+      auth: {
+        onAuthStateChange() {},
+        async getSession() { return { data: { session } }; },
+        async signInWithPassword({ email }) {
+          assert.equal(email, "ventas@example.com");
+          if (scenario.credentialsRejected) return { error: new Error("Invalid credentials") };
+          session = { user: { id: "auth-seller" } };
+          return { error: null };
+        },
+        async signOut({ scope }) { signOutScopes.push(scope); },
+      },
+      from(table) {
+        assert.equal(table, "perfiles");
+        return {
+          select() { return this; },
+          eq(column, value) { assert.equal(column, "user_id"); assert.equal(value, "auth-seller"); return this; },
+          async maybeSingle() { return { data: scenario.profile, error: null }; },
+        };
+      },
+    };
+    const location = await loadPortal({ page: "login", client, elements });
+    await submit(elements.get("portal-login-form"));
+    assert.equal(location.href, scenario.redirect ?? "");
+    assert.deepEqual(signOutScopes, scenario.message && !scenario.credentialsRejected ? ["local"] : []);
+    if (scenario.message) assert.match(elements.get("portal-status").textContent, scenario.message);
+    assert.equal(elements.get("portal-login-submit").disabled, false);
+  });
+}
+
+test("la solicitud de recuperación solo usa Auth y vuelve al perfil del mismo sitio", async () => {
+  const elements = new Map(["recovery_email", "portal-recovery-form", "portal-recovery-submit", "portal-status"]
+    .map((id) => [id, makeElement(id)]));
+  elements.get("recovery_email").value = "vendor@example.com";
+  const calls = [];
+  const client = { auth: {
+    onAuthStateChange() {},
+    async resetPasswordForEmail(email, { redirectTo }) {
+      calls.push({ email, redirectTo });
+      return { error: null };
+    },
+  } };
+  await loadPortal({ page: "recovery", client, elements, pathname: "/vendedores/recuperar.html" });
+  await submit(elements.get("portal-recovery-form"));
+  assert.deepEqual(calls, [{ email: "vendor@example.com", redirectTo: "https://example.com/vendedores/perfil.html?recovery=1" }]);
+  assert.match(elements.get("portal-status").textContent, /Si el email está registrado/);
+});
+
+async function runPasswordChange({ search, authEvent, currentPassword, verifyError = null, updateError = null, editProfile = false }) {
   const ids = [
     "portal-logout-button", "portal-logout-link", "portal-profile-status", "portal-password-status",
     "profile_codigo_vendedor", "profile_nombre", "profile_login_email", "profile_email", "profile_telefono",
@@ -66,6 +147,7 @@ async function runPasswordChange({ search, authEvent, currentPassword, verifyErr
   let updateAttributes;
   let hiddenAtUpdate;
   const authCalls = [];
+  const profileCalls = [];
   let signOutCalls = 0;
   const session = { user: { id: "auth-user", email: "rona@example.com" } };
   const profile = { user_id: session.user.id, nombre: "Rolando", rol: "vendedor", activo: true, vendedor_id: "seller-id" };
@@ -89,35 +171,41 @@ async function runPasswordChange({ search, authEvent, currentPassword, verifyErr
       },
     },
     from(table) {
+      const call = { table };
+      profileCalls.push(call);
       const query = {
         select() { return query; },
-        eq() { return query; },
+        eq(column, value) { call.filter = [column, value]; return query; },
+        update({ email, telefono, alias_cbu }) { call.update = { email, telefono, alias_cbu }; return query; },
         maybeSingle() { return Promise.resolve({ data: table === "perfiles" ? profile : seller, error: null }); },
       };
       return query;
     },
   };
-  const document = {
-    body: { dataset: { portalPage: "profile" }, classList: { add() {}, remove() {} } },
-    getElementById(id) { return elements.get(id) || null; },
-    addEventListener(type, listener) { if (type === "DOMContentLoaded") this.ready = listener; },
-    querySelectorAll() { return []; },
-  };
-  const window = {
-    NEXAR_SUPABASE_CONFIG: { url: "https://example.supabase.co", anonKey: "anon-key" },
-    supabase: { createClient() { return client; } },
-    location: { search, href: "", origin: "https://example.com", pathname: "/vendedores/perfil.html" },
-    addEventListener() {},
-    setTimeout() {},
-  };
-  const context = { window, document, URLSearchParams, history: { replaceState() {} }, console, Intl, Date, Number, String, Promise };
-  vm.runInNewContext(read("vendedores/js/portal-vendedor.js"), context);
-  document.ready();
-  await new Promise((resolve) => setImmediate(resolve));
+  await loadPortal({ page: "profile", client, elements, search, pathname: "/vendedores/perfil.html" });
   assert.equal(typeof authStateListener, "function");
+  if (editProfile) {
+    elements.get("profile_email").value = " NEW@example.com ";
+    elements.get("profile_telefono").value = " 2641234567 ";
+    elements.get("profile_alias_cbu").value = " alias.prueba ";
+    await submit(elements.get("portal-update-profile-form"));
+    return { elements, profileCalls };
+  }
   await elements.get("portal-change-password-form").listeners.submit({ preventDefault() {} });
   return { updateAttributes, hiddenAtUpdate, authCalls, signOutCalls, session, elements };
 }
+
+test("el perfil lee y actualiza solo el vendedor vinculado a la sesión", async () => {
+  const { elements, profileCalls } = await runPasswordChange({ editProfile: true });
+  assert.deepEqual(profileCalls, [
+    { table: "perfiles", filter: ["user_id", "auth-user"] },
+    { table: "vendedores", filter: ["id", "seller-id"] },
+    { table: "vendedores", filter: ["id", "seller-id"], update: {
+      email: "new@example.com", telefono: "2641234567", alias_cbu: "alias.prueba",
+    } },
+  ]);
+  assert.match(elements.get("portal-profile-status").textContent, /Datos actualizados/);
+});
 
 test("?recovery=1 por sí solo no permite omitir la contraseña actual", async () => {
   const result = await runPasswordChange({

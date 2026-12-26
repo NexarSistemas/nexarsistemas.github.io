@@ -154,7 +154,7 @@ No se modifican webhooks ni contratos server-side con `nexar-pagos`.
 El frontend autenticado usa Supabase Auth y el contrato `auth.users → perfiles → vendedor_id → RLS`.
 El login usa email y contraseña de Auth; dashboard, perfil, licencias y comisiones se consultan con la sesión autenticada y los permisos de RLS. El perfil solo solicita los campos permitidos por M06.5 y actualiza directamente email de contacto, teléfono y alias/CBU.
 
-Las Functions, sesiones, RPC y columnas de contraseña del Portal Vendedor legacy siguen presentes temporalmente para sus consumidores existentes, pero el frontend nuevo ya no las consume. Su retirada queda para una fase posterior validada.
+Las Functions, sesiones, RPC y columnas de contraseña del Portal Vendedor legacy se conservan durante la transición. El frontend usa Supabase Auth para el flujo de vendedores. El [procedimiento de retirada](docs/retiro-legacy-vendedores.md) describe las comprobaciones y el corte pendiente.
 
 La recuperación usa el email de acceso y `supabase.auth.resetPasswordForEmail()`. Para producción debe estar autorizada en Supabase la URL de redirección de perfil del dominio publicado, por ejemplo `https://nexarsistemas.com.ar/vendedores/perfil.html?recovery=1`; la configuración remota no se versiona aquí.
 

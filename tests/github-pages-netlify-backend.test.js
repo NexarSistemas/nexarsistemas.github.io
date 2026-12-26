@@ -56,14 +56,12 @@ test("runtime-config resuelve el backend según el host", () => {
 test("home usa el endpoint de contingencia y el portal usa Supabase Auth", () => {
   const homeScript = read("assets/js/home-forms.js");
   const portalScript = read("vendedores/js/portal-vendedor.js");
-  const hostScript = read("vendedores/js/portal-host.js");
 
   assert.match(homeScript, /https:\/\/nexarsistemas\.netlify\.app\/\.netlify\/functions\/home-form-submissions/);
   assert.match(portalScript, /signInWithPassword/);
   assert.match(portalScript, /resetPasswordForEmail/);
   assert.doesNotMatch(portalScript, /getFunctionEndpoint/);
   assert.doesNotMatch(homeScript, /window\.location\.replace/);
-  assert.doesNotMatch(hostScript, /window\.location\.replace/);
 });
 
 for (const [hostname, origin, endpoint] of [
