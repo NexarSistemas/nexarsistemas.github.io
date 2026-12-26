@@ -1,6 +1,7 @@
 (function () {
   const page = document.body ? document.body.dataset.portalPage : "";
   const LOGIN_ROUTE = "./login.html";
+  const ACCESS_NOT_ENABLED = "Tu acceso al Portal Vendedor todavía no está habilitado. Contactá a Soporte del portal.";
   const PROFILE_FIELDS = "id,codigo_vendedor,email,telefono,alias_cbu";
   const LICENSE_FIELDS = "license_key,producto,usuario,plan,plan_vendido,expira,created_at";
   const COMMISSION_FIELDS = "tipo,producto,license_key,monto,estado,created_at,paid_at";
@@ -82,7 +83,7 @@
     const { data: profile, error } = await client.from("perfiles")
       .select("user_id,nombre,rol,activo,vendedor_id").eq("user_id", session.user.id).maybeSingle();
     if (error || !profile || !profile.activo || profile.rol !== "vendedor" || !profile.vendedor_id) {
-      await client.auth.signOut();
+      await client.auth.signOut({ scope: "local" });
       return null;
     }
     return { session, profile };
@@ -90,7 +91,7 @@
   async function requirePortalIdentity(client, statusId) {
     const identity = await getPortalIdentity(client);
     if (identity) return identity;
-    if (statusId) showStatus("Tu acceso no está habilitado para el portal.", "error", statusId);
+    if (statusId) showStatus(ACCESS_NOT_ENABLED, "error", statusId);
     window.setTimeout(() => { window.location.href = LOGIN_ROUTE; }, statusId ? 1000 : 0);
     return null;
   }
@@ -107,7 +108,10 @@
   async function initLoginPage() {
     const client = getClient();
     const { data } = await client.auth.getSession();
-    if (data.session && await getPortalIdentity(client)) { window.location.href = "./dashboard.html"; return; }
+    if (data.session) {
+      if (await getPortalIdentity(client)) { window.location.href = "./dashboard.html"; return; }
+      showStatus(ACCESS_NOT_ENABLED, "error");
+    }
     const form = document.getElementById("portal-login-form");
     const submitButton = document.getElementById("portal-login-submit");
     if (!form || !submitButton) return;
@@ -119,9 +123,13 @@
       submitButton.disabled = true; submitButton.textContent = "Ingresando..."; showStatus("Validando acceso...", "loading");
       try {
         const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error || !await getPortalIdentity(client)) {
-          await client.auth.signOut(); showStatus("No pudimos iniciar sesión. Verificá tus datos e intentá nuevamente.", "error");
-        } else window.location.href = "./dashboard.html";
+        if (error) {
+          showStatus("No pudimos iniciar sesión. Verificá tus datos e intentá nuevamente.", "error");
+        } else if (!await getPortalIdentity(client)) {
+          showStatus(ACCESS_NOT_ENABLED, "error");
+        } else {
+          window.location.href = "./dashboard.html";
+        }
       } catch (error) {
         showStatus("No pudimos iniciar sesión. Intentá nuevamente.", "error");
       } finally {
