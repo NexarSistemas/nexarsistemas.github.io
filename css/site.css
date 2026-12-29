@@ -899,10 +899,6 @@ main:has(> .page-nav) [id] {
     object-fit: contain;
 }
 
-.case-card-logo-tecma {
-    max-height: 62px;
-}
-
 .case-card[data-case="inedita"] .case-card-logo {
     width: 180px;
     max-height: 110px;

@@ -879,13 +879,7 @@ test("la home preserva los destinos del recorrido comercial", () => {
   }
   assert.match(html, /href="\.\/juegos\/" id="nexar-play">Nexar Play<\/a>/);
   assert.match(html, /<section class="section section-soft" id="casos">/);
-  const tecmaCase = html.match(/<article class="case-card" data-case="tecma">([\s\S]*?)<\/article>/)?.[1] || "";
   const ineditaCase = html.match(/<article class="case-card" data-case="inedita">([\s\S]*?)<\/article>/)?.[1] || "";
-  assert.match(tecmaCase, /TeCMA SAN JUAN/);
-  assert.match(tecmaCase, /Implementado/);
-  assert.match(tecmaCase, /formularios y automatización/);
-  assert.match(tecmaCase, /href="https:\/\/www\.tecmasanjuan\.com\.ar\/" target="_blank" rel="noopener noreferrer"/);
-  assert.doesNotMatch(tecmaCase, /En desarrollo/);
   assert.match(ineditaCase, /INÉDITA SAN JUAN/);
   assert.match(ineditaCase, /En desarrollo/);
   assert.match(ineditaCase, /app de fidelización/);
@@ -945,25 +939,25 @@ test("la home unifica los casos y conserva el ancla de clientes", () => {
   const html = read("index.html");
   const siteCss = read("css/site.css");
   const section = html.match(/<section class="section section-soft" id="casos">([\s\S]*?)<\/section>/)?.[1] || "";
-  const cards = [...section.matchAll(/<article class="case-card" data-case="([^"]+)">([\s\S]*?)<\/article>/g)];
+  const cards = [...section.matchAll(/<article class="case-card(?: web-case-card)?"[^>]*>([\s\S]*?)<\/article>/g)].map((card) => card[1]);
 
   assert.equal((html.match(/id="casos"/g) || []).length, 1);
   assert.equal((html.match(/id="clientes"/g) || []).length, 1);
   assert.match(section, /<span class="fragment-anchor" id="clientes" aria-hidden="true"><\/span>/);
   assert.doesNotMatch(html, /<section[^>]*id="clientes"|class="product-card client-card"/);
-  assert.deepEqual(cards.map((card) => card[1]), ["tecma", "inedita"]);
-  for (const [, , card] of cards) {
-    assert.match(card, /<strong>Necesidad:<\/strong>/);
-    assert.match(card, /<strong>Trabajo de Nexar:<\/strong>/);
-    assert.match(card, /class="case-status/);
-  }
-  for (const logo of ["tecma-logo.png", "inedita_san_juan.png"]) {
-    assert.equal(fs.existsSync(path.join(root, "assets/clientes", logo)), true);
-    assert.equal((section.match(new RegExp(logo.replace(".", "\\."), "g")) || []).length, 1);
-  }
-  assert.match(cards[0][2], /alt="Logo de TeCMA SAN JUAN"/);
-  assert.match(cards[1][2], /alt="Logo de INÉDITA SAN JUAN"/);
-  assert.doesNotMatch(cards[1][2], /<a\s/);
+  assert.equal((section.match(/class="case-grid/g) || []).length, 1);
+  assert.equal(cards.length, 4);
+  assert.match(cards[0], /Landing page autogestionable[\s\S]*Inédita San Juan/);
+  assert.match(cards[1], /Sitio web institucional[\s\S]*TeCMA San Juan/);
+  assert.match(cards[2], /Automatización de procesos[\s\S]*Portal de solicitudes de retiro/);
+  assert.match(cards[3], /INÉDITA SAN JUAN[\s\S]*App de fidelización/);
+  assert.match(cards[3], /alt="Logo de INÉDITA SAN JUAN"/);
+  assert.match(cards[3], /En desarrollo/);
+  assert.match(cards[3], /<strong>Necesidad:<\/strong>/);
+  assert.match(cards[3], /<strong>Trabajo de Nexar:<\/strong>/);
+  assert.doesNotMatch(cards[3], /<a\s/);
+  assert.doesNotMatch(section, /Otros proyectos|Presencia web y solicitudes operativas/);
+  assert.equal(fs.existsSync(path.join(root, "assets/clientes/inedita_san_juan.png")), true);
   assert.match(siteCss, /\.case-card\[data-case="inedita"\] \.case-card-logo\s*\{[\s\S]*?width: 180px/);
   assert.match(siteCss, /@media \(max-width: 960px\)[\s\S]*?\.case-grid\s*\{\s*grid-template-columns: 1fr;/);
   assert.doesNotMatch(html, /Proyecto confirmado|En conversación|Próximamente/);
