@@ -71,3 +71,15 @@ test("la sección detallada conserva sus estilos responsivos", () => {
   assert.match(css, /@media \(max-width: 980px\)/);
   assert.match(css, /grid-template-columns: 1fr/);
 });
+
+test("el caso de TeCMA muestra la captura ficticia sin enlazar al portal restringido", () => {
+  const home = read("index.html");
+  const solutions = read("soluciones.html");
+  const card = home.match(/<article class="case-card web-case-card" id="caso-tecma-solicitudes">([\s\S]*?)<\/article>/)?.[1] || "";
+  assert.match(card, /Automatización de procesos[\s\S]*Portal de solicitudes de retiro/);
+  assert.match(card, /alt="Formulario digital de solicitud de retiro de residuos de TeCMA San Juan\." width="1440" height="900" loading="lazy"/);
+  assert.match(card, /Captura con datos ficticios de demostración/);
+  assert.doesNotMatch(card, /<a\s|href=/);
+  assert.equal(fs.existsSync(path.join(root, "assets/clientes/tecma-solicitud-demo-sin-puntero-1440x900.webp")), true);
+  assert.match(solutions, /href="\.\/index\.html#caso-tecma-solicitudes"/);
+});

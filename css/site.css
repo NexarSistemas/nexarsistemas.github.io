@@ -848,6 +848,40 @@ main:has(> .page-nav) [id] {
     overflow: hidden;
 }
 
+.web-case-preview {
+    display: block;
+    margin: 18px 18px 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--cream);
+}
+
+.web-case-browser {
+    display: flex;
+    gap: 5px;
+    padding: 9px 10px;
+}
+
+.web-case-browser span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    opacity: .5;
+}
+
+.web-case-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+}
+
+.web-cases {
+    margin-bottom: 32px;
+}
+
 .case-card-header {
     min-height: 142px;
     padding: 28px 34px;
@@ -903,6 +937,11 @@ main:has(> .page-nav) [id] {
 .case-card-copy p {
     margin: 0;
     color: var(--muted);
+}
+
+.case-card-copy .case-caption {
+    margin-top: 16px;
+    font-size: 13px;
 }
 
 .case-card-copy .text-link {
