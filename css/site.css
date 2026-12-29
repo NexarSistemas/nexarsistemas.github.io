@@ -939,6 +939,11 @@ main:has(> .page-nav) [id] {
     color: var(--muted);
 }
 
+.case-card-copy .case-caption {
+    margin-top: 16px;
+    font-size: 13px;
+}
+
 .case-card-copy .text-link {
     margin-top: 22px;
 }
